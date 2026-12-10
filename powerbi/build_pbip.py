@@ -671,7 +671,7 @@ def main():
     write_bookmarks(pages[0])
     write_mobile(pages)
     (HERE / "Retail.pbip").write_text(json.dumps({
-        "$schema": f"{SCHEMA}/item/pbip/definitionProperties/1.0.0/schema.json",
+        "$schema": f"{SCHEMA}/pbip/pbipProperties/1.0.0/schema.json",
         "version": "1.0", "artifacts": [{"report": {"path": "Retail.Report"}}], "settings": {"enableAutoRecovery": True}}, indent=2))
     (HERE / ".gitignore").write_text("**/.pbi/localSettings.json\n**/.pbi/cache.abf\n")
     print("pages:", [p.display for p in pages], "visuals:", sum(len(p.visuals) for p in pages))
