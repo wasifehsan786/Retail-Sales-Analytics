@@ -17,8 +17,8 @@ jobs:
   unit-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -30,6 +30,7 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
+      - run: sudo apt-get update && sudo apt-get install -y libuv1-dev
       - run: Rscript r/packages.R
       - name: R tests
         run: Rscript -e 'testthat::test_dir("r/tests", stop_on_failure = TRUE)'
@@ -50,11 +51,11 @@ jobs:
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b"
           --health-interval 10s --health-timeout 5s --health-retries 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Skip when no Kaggle credentials are configured
         id: creds
         run: echo "ok=$([ -n "$KAGGLE_USERNAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.creds.outputs.ok == 'true'
         with:
           python-version: "3.12"
@@ -89,6 +90,7 @@ jobs:
       - name: Forecast backtest and next 8 weeks
         if: steps.creds.outputs.ok == 'true'
         run: |
+          sudo apt-get update && sudo apt-get install -y libuv1-dev
           Rscript r/packages.R
           Rscript r/forecast.R
       - name: Marts must match the committed copies
