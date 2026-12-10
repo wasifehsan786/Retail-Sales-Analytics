@@ -53,6 +53,7 @@ table Accuracy
 				let
 				    Source = Csv.Document(Web.Contents(MartsUrl & "forecast_accuracy.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Level", type text}, {"Method", type text}, {"WMAE", type number}, {"MAPE", type number}, {"Origins", Int64.Type}, {"Best", type logical}, {"VsSeasonalNaive", type number}}, "en-US")
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Level", type text}, {"Method", type text}, {"WMAE", type number}, {"MAPE", type number}, {"Origins", Int64.Type}, {"Best", type logical}, {"VsSeasonalNaive", type number}}, "en-US")
 				in
 				    Typed

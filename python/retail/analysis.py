@@ -28,7 +28,7 @@ def yoy_growth(df: pd.DataFrame, by: str, value: str = "Sales") -> pd.DataFrame:
     """Growth of 2012 (Jan to 26 Oct) against the same 43 weeks of 2011."""
     cur = df[(df.Date >= "2012-01-01")].groupby(by)[value].sum()
     prev = df[(df.Date >= "2011-01-01") & (df.Date <= "2011-10-28")].groupby(by)[value].sum()
-    return pd.DataFrame({"SalesYTD2012": cur, "SalesYTD2011": prev, "YoYGrowth": cur / prev - 1}).reset_index()
+    return pd.DataFrame({"SalesYTD2012": cur, "SalesYTD2011": prev, "YoYGrowth": (cur / prev - 1).where(prev > 0)}).reset_index()
 
 
 def _baseline_weeks(date: pd.Timestamp, available: set) -> list:

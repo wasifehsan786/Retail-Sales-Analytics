@@ -63,9 +63,9 @@ table Dates
 				let
 				    Fridays = List.Dates(#date(2010, 2, 5), 151, #duration(7, 0, 0, 0)),
 				    Base = Table.FromList(Fridays, Splitter.SplitByNothing(), {"Date"}),
-				    HolidayList = Table.FromRows({{"2010-02-12","Super Bowl"},{"2011-02-11","Super Bowl"},{"2012-02-10","Super Bowl"},{"2010-09-10","Labor Day"},{"2011-09-09","Labor Day"},{"2012-09-07","Labor Day"},{"2010-11-26","Thanksgiving"},{"2011-11-25","Thanksgiving"},{"2012-11-23","Thanksgiving"},{"2010-12-24","Pre-Christmas"},{"2011-12-23","Pre-Christmas"},{"2012-12-21","Pre-Christmas"},{"2010-12-31","Christmas (flagged)"},{"2011-12-30","Christmas (flagged)"},{"2012-12-28","Christmas (flagged)"}}, {"Key", "Holiday"}),
+				    HolidayList = Table.FromRows({{"2010-02-12","Super Bowl"},{"2011-02-11","Super Bowl"},{"2012-02-10","Super Bowl"},{"2010-09-10","Labor Day"},{"2011-09-09","Labor Day"},{"2012-09-07","Labor Day"},{"2010-11-26","Thanksgiving"},{"2011-11-25","Thanksgiving"},{"2012-11-23","Thanksgiving"},{"2010-12-24","Pre-Christmas"},{"2011-12-23","Pre-Christmas"},{"2012-12-21","Pre-Christmas"},{"2010-12-31","Christmas (flagged)"},{"2011-12-30","Christmas (flagged)"},{"2012-12-28","Christmas (flagged)"}}, {"HKey", "Holiday"}),
 				    WithKey = Table.AddColumn(Base, "Key", each Date.ToText([Date], "yyyy-MM-dd")),
-				    Joined = Table.Join(WithKey, "Key", HolidayList, "Key", JoinKind.LeftOuter),
+				    Joined = Table.Join(WithKey, "Key", HolidayList, "HKey", JoinKind.LeftOuter),
 				    Filled = Table.ReplaceValue(Joined, null, "", Replacer.ReplaceValue, {"Holiday"}),
 				    LY = Table.AddColumn(Filled, "DateLY", each Date.AddDays([Date], -364), type date),
 				    Y = Table.AddColumn(LY, "Year", each Date.Year([Date]), Int64.Type),
@@ -73,6 +73,6 @@ table Dates
 				    MN = Table.AddColumn(M, "MonthName", each Date.ToText([Date], "MMM"), type text),
 				    W = Table.AddColumn(MN, "Week", each Date.WeekOfYear([Date]), Int64.Type),
 				    P = Table.AddColumn(W, "Period", each if [Date] > #date(2012, 10, 26) then "Forecast" else "Actual", type text),
-				    Out = Table.TransformColumnTypes(Table.RemoveColumns(P, {"Key"}), {{"Date", type date}, {"Holiday", type text}})
+				    Out = Table.TransformColumnTypes(Table.RemoveColumns(P, {"Key", "HKey"}), {{"Date", type date}, {"Holiday", type text}})
 				in
 				    Out
