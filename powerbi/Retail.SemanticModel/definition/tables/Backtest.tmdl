@@ -54,6 +54,7 @@ table Backtest
 				let
 				    Source = Csv.Document(Web.Contents(MartsUrl & "forecast_backtest_store.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Level", type text}, {"Origin", type date}, {"Method", type text}, {"Date", type date}, {"Actual", type number}, {"Forecast", type number}, {"Store", Int64.Type}}, "en-US")
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Level", type text}, {"Origin", type date}, {"Method", type text}, {"Date", type date}, {"Actual", type number}, {"Forecast", type number}, {"Store", Int64.Type}}, "en-US")
 				in
 				    Typed

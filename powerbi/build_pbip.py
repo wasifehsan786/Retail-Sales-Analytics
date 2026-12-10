@@ -134,7 +134,8 @@ def tmdl_table(name: str, csv: str, cols) -> str:
         f"\tpartition {name} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
         f'\t\t\t\t    Source = Csv.Document(Web.Contents(MartsUrl & "{csv}"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),',
         "\t\t\t\t    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
-        f'\t\t\t\t    Typed = Table.TransformColumnTypes(Headers, {{{typed}}}, "en-US")',
+        '\t\t\t\t    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),',
+        f'\t\t\t\t    Typed = Table.TransformColumnTypes(Blanks, {{{typed}}}, "en-US")',
         "\t\t\t\tin", "\t\t\t\t    Typed", "",
     ]
     return "\n".join(lines)
@@ -164,9 +165,9 @@ def tmdl_dates() -> str:
         "\tpartition Dates = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
         "\t\t\t\t    Fridays = List.Dates(#date(2010, 2, 5), 151, #duration(7, 0, 0, 0)),",
         '\t\t\t\t    Base = Table.FromList(Fridays, Splitter.SplitByNothing(), {"Date"}),',
-        f"\t\t\t\t    HolidayList = Table.FromRows({holidays}, {{\"Key\", \"Holiday\"}}),",
+        f"\t\t\t\t    HolidayList = Table.FromRows({holidays}, {{\"HKey\", \"Holiday\"}}),",
         '\t\t\t\t    WithKey = Table.AddColumn(Base, "Key", each Date.ToText([Date], "yyyy-MM-dd")),',
-        '\t\t\t\t    Joined = Table.Join(WithKey, "Key", HolidayList, "Key", JoinKind.LeftOuter),',
+        '\t\t\t\t    Joined = Table.Join(WithKey, "Key", HolidayList, "HKey", JoinKind.LeftOuter),',
         '\t\t\t\t    Filled = Table.ReplaceValue(Joined, null, "", Replacer.ReplaceValue, {"Holiday"}),',
         '\t\t\t\t    LY = Table.AddColumn(Filled, "DateLY", each Date.AddDays([Date], -364), type date),',
         '\t\t\t\t    Y = Table.AddColumn(LY, "Year", each Date.Year([Date]), Int64.Type),',
@@ -174,7 +175,7 @@ def tmdl_dates() -> str:
         '\t\t\t\t    MN = Table.AddColumn(M, "MonthName", each Date.ToText([Date], "MMM"), type text),',
         '\t\t\t\t    W = Table.AddColumn(MN, "Week", each Date.WeekOfYear([Date]), Int64.Type),',
         '\t\t\t\t    P = Table.AddColumn(W, "Period", each if [Date] > #date(2012, 10, 26) then "Forecast" else "Actual", type text),',
-        '\t\t\t\t    Out = Table.TransformColumnTypes(Table.RemoveColumns(P, {"Key"}), {{"Date", type date}, {"Holiday", type text}})',
+        '\t\t\t\t    Out = Table.TransformColumnTypes(Table.RemoveColumns(P, {"Key", "HKey"}), {{"Date", type date}, {"Holiday", type text}})',
         "\t\t\t\tin", "\t\t\t\t    Out", "",
     ]
     return "\n".join(lines)
@@ -448,22 +449,14 @@ def stores_page():
     p.add("scatterChart", 24, 140, 620, 560,
           {"Category": [col("Stores", "Store")], "X": [meas("Store Size")],
            "Y": [meas("Sales per Sq Ft")], "Series": [col("Stores", "Type")], "Size": [meas("Sales 52w")]},
-          objects={"dataPoint": [{"properties": {"fill": color(BLUE)}, "selector": {"data": [{"scopeId": {"Comparison": {
-              "ComparisonKind": 0, "Left": col("Stores", "Type"), "Right": {"Literal": {"Value": "'A'"}}}}}]}},
-              {"properties": {"fill": color(AMBER)}, "selector": {"data": [{"scopeId": {"Comparison": {
-                  "ComparisonKind": 0, "Left": col("Stores", "Type"), "Right": {"Literal": {"Value": "'B'"}}}}}]}},
-              {"properties": {"fill": color(GREEN)}, "selector": {"data": [{"scopeId": {"Comparison": {
-                  "ComparisonKind": 0, "Left": col("Stores", "Type"), "Right": {"Literal": {"Value": "'C'"}}}}}]}}],
-                   "categoryLabels": [{"properties": {"show": lit(True)}}]},
+          objects={"categoryLabels": [{"properties": {"show": lit(True)}}]},
           container={**title("Bigger stores do not earn more per square foot", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Store size against sales per square foot, coloured by store type")
     p.add("tableEx", 656, 140, 600, 560,
           {"Values": [col("Stores", "Store"), col("Stores", "Type"), meas("Sales 52w"), meas("Sales per Sq Ft"), meas("Store YoY")]},
           sort=(meas("Sales per Sq Ft"), "Descending"),
-          objects={"values": [{"properties": {"fontSize": lit(10)}}],
-                   "columnFormatting": [{"properties": {"dataBars": {"positiveColor": color(BLUE_LIGHT)}},
-                                         "selector": {"metadata": "_Measures.Sales per Sq Ft"}}]},
+          objects={"values": [{"properties": {"fontSize": lit(10)}}]},
           container={**title("Store leaderboard", 11), "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Stores ranked by sales per square foot with growth")
     return p
@@ -491,7 +484,7 @@ def holidays_page():
           container={**title("More markdown, no more growth", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Markdown spend as a share of sales against store growth")
-    slicer(p, 1068, 338, 188, 90, col("Markdown Change", "Markdown Change"), "What if markdowns change by", style="Single")
+    slicer(p, 1068, 338, 188, 90, col("Markdown Change", "Markdown Change"), "What if markdowns change by", style="Dropdown", single=True)
     p.add("card", 1068, 440, 188, 120, {"Values": [meas("Projected Sales Change")]}, objects={
         "labels": [{"properties": {"fontSize": lit(20), "color": color(INK)}}],
         "categoryLabels": [{"properties": {"show": lit(False)}}]},
@@ -526,7 +519,7 @@ def forecast_page():
           container={**title("How the method did on the test weeks", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Back-test actual sales against forecast")
-    p.filters = [{"name": uid("fc-method"), "field": col("Backtest", "Method"), "type": "Categorical",
+    p.filters = [{"name": "Filter" + uid("fc-method"), "ordinal": 0, "howCreated": "User", "field": col("Backtest", "Method"), "type": "Categorical",
                   "filter": {"Version": 2, "From": [{"Name": "b", "Entity": "Backtest", "Type": 0}],
                              "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "b"}},
                                                                                      "Property": "Method"}}],
@@ -558,7 +551,7 @@ def store_detail_page():
           objects={"dataPoint": [{"properties": {"fill": color(BLUE)}}], "labels": [{"properties": {"show": lit(True)}}]},
           container={**title("Top departments in this store", 11), "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Top departments in the store")
-    p.filters = [{"name": uid("dt-store"), "field": col("Stores", "Store"), "type": "Categorical", "howCreated": "Drillthrough"}]
+    p.filters = [{"name": "Filter" + uid("dt-store"), "ordinal": 0, "field": col("Stores", "Store"), "type": "Categorical", "howCreated": "User"}]
     return p
 
 
@@ -619,8 +612,9 @@ def write_report(pages):
         if p.hidden:
             page["visibility"] = "HiddenInViewMode"
         if p.kind == "Drillthrough":
-            page["type"] = "Drillthrough"
-            page["pageBinding"] = {"name": uid("binding-" + p.name), "type": "Drillthrough", "parameters": []}
+            f0 = p.filters[0]
+            page["pageBinding"] = {"name": uid("binding-" + p.name), "type": "Drillthrough", "parameters": [
+                {"name": "Param_" + f0["name"], "boundFilter": f0["name"], "fieldExpr": f0["field"]}]}
         if p.filters:
             page["filterConfig"] = {"filters": p.filters}
         (pd_ / "page.json").write_text(json.dumps(page, indent=2))

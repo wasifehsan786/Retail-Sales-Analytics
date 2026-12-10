@@ -8,7 +8,9 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "6092104d55c852b2b74b",
+        "name": "Filter6092104d55c852b2b74b",
+        "ordinal": 0,
+        "howCreated": "User",
         "field": {
           "Column": {
             "Expression": {

@@ -62,6 +62,7 @@ table StoreForecast
 				let
 				    Source = Csv.Document(Web.Contents(MartsUrl & "forecast_store_next8.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Store", Int64.Type}, {"Date", type date}, {"Forecast", type number}, {"Lo80", type number}, {"Hi80", type number}, {"Lo95", type number}, {"Hi95", type number}, {"Method", type text}}, "en-US")
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Store", Int64.Type}, {"Date", type date}, {"Forecast", type number}, {"Lo80", type number}, {"Hi80", type number}, {"Lo95", type number}, {"Hi95", type number}, {"Method", type text}}, "en-US")
 				in
 				    Typed

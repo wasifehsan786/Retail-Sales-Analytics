@@ -151,6 +151,7 @@ table StoreWeek
 				let
 				    Source = Csv.Document(Web.Contents(MartsUrl & "store_week.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Store", Int64.Type}, {"Date", type date}, {"Year", Int64.Type}, {"Week", Int64.Type}, {"Month", Int64.Type}, {"Holiday", type text}, {"KaggleHolidayFlag", type logical}, {"Type", type text}, {"Size", Int64.Type}, {"Sales", type number}, {"ReturnRows", Int64.Type}, {"Temperature", type number}, {"Fuel_Price", type number}, {"CPI", type number}, {"Unemployment", type number}, {"MarkDown1", type number}, {"MarkDown2", type number}, {"MarkDown3", type number}, {"MarkDown4", type number}, {"MarkDown5", type number}, {"MarkDownTotal", type number}}, "en-US")
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Store", Int64.Type}, {"Date", type date}, {"Year", Int64.Type}, {"Week", Int64.Type}, {"Month", Int64.Type}, {"Holiday", type text}, {"KaggleHolidayFlag", type logical}, {"Type", type text}, {"Size", Int64.Type}, {"Sales", type number}, {"ReturnRows", Int64.Type}, {"Temperature", type number}, {"Fuel_Price", type number}, {"CPI", type number}, {"Unemployment", type number}, {"MarkDown1", type number}, {"MarkDown2", type number}, {"MarkDown3", type number}, {"MarkDown4", type number}, {"MarkDown5", type number}, {"MarkDownTotal", type number}}, "en-US")
 				in
 				    Typed

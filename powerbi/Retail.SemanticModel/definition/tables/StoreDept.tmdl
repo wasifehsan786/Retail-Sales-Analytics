@@ -49,6 +49,7 @@ table StoreDept
 				let
 				    Source = Csv.Document(Web.Contents(MartsUrl & "store_dept_52w.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Store", Int64.Type}, {"Dept", Int64.Type}, {"Sales52w", type number}, {"SalesYTD2012", type number}, {"SalesYTD2011", type number}, {"YoYGrowth", type number}}, "en-US")
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Store", Int64.Type}, {"Dept", Int64.Type}, {"Sales52w", type number}, {"SalesYTD2012", type number}, {"SalesYTD2011", type number}, {"YoYGrowth", type number}}, "en-US")
 				in
 				    Typed
