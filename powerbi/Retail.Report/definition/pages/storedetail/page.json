@@ -6,6 +6,7 @@
   "height": 720,
   "width": 1280,
   "visibility": "HiddenInViewMode",
+  "type": "Drillthrough",
   "pageBinding": {
     "name": "66806852421e5f6593db",
     "type": "Drillthrough",
@@ -42,7 +43,7 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User"
+        "howCreated": "Drillthrough"
       }
     ]
   }

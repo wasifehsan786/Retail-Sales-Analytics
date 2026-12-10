@@ -23,11 +23,11 @@
                       "Entity": "Accuracy"
                     }
                   },
-                  "Property": "Method"
+                  "Property": "Method Name"
                 }
               },
-              "queryRef": "Accuracy.Method",
-              "nativeQueryRef": "Method"
+              "queryRef": "Accuracy.Method Name",
+              "nativeQueryRef": "Method Name"
             }
           ]
         },
@@ -115,7 +115,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Error against 'same week last year' (lower is better)'"
+                  "Value": "'Store-level error against 'same week last year''"
                 }
               }
             },
@@ -177,7 +177,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Forecast error by method relative to seasonal naive'"
+                  "Value": "'Store-level forecast error by method relative to seasonal naive'"
                 }
               }
             }
@@ -185,5 +185,64 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "Filter7eef233be4d1588994a4",
+        "ordinal": 0,
+        "howCreated": "User",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Accuracy"
+              }
+            },
+            "Property": "Level"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "a",
+              "Entity": "Accuracy",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "a"
+                          }
+                        },
+                        "Property": "Level"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Store'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }
