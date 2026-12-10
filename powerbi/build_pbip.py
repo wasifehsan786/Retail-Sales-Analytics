@@ -68,6 +68,7 @@ TABLES = {
         ("Date", "dateTime", "dd mmm yyyy", "none"), ("Actual", "double", "$#,0", "sum"), ("Forecast", "double", "$#,0", "sum"),
         ("Store", "int64", "0", "none")]),
     "Accuracy": ("forecast_accuracy.csv", [
+        ("Method Name", "string", None, "none"),
         ("Level", "string", None, "none"), ("Method", "string", None, "none"), ("WMAE", "double", "#,0", "sum"),
         ("MAPE", "double", "0.0%", "average"), ("Origins", "int64", "0", "none"), ("Best", "boolean", None, "none"),
         ("VsSeasonalNaive", "double", "0%", "average")]),
@@ -93,8 +94,8 @@ MEASURES = [  # (name, DAX, format, folder, description)
     ("Dept Sales 52w", "SUM ( StoreDept[Sales52w] )", "$#,0", "Departments", "Department sales, last 52 weeks."),
     ("Dept Share", "DIVIDE ( [Dept Sales 52w], CALCULATE ( [Dept Sales 52w], ALL ( Depts ) ) )", "0.0%", "Departments",
      "Share of the selection's sales."),
-    ("Dept YoY", "DIVIDE ( SUM ( StoreDept[SalesYTD2012] ), SUM ( StoreDept[SalesYTD2011] ) ) - 1", "+0.0%;-0.0%;0.0%", "Departments",
-     "Department growth, Jan-Oct 2012 vs 2011."),
+    ("Dept YoY", "VAR LastYear = SUM ( StoreDept[SalesYTD2011] ) RETURN IF ( LastYear >= 5000000, DIVIDE ( SUM ( StoreDept[SalesYTD2012] ), LastYear ) - 1 )",
+     "+0.0%;-0.0%;0.0%", "Departments", "Department growth, Jan-Oct 2012 vs 2011 (departments with at least $5M last year)."),
     ("Holiday Lift", "AVERAGE ( HolidayLift[Lift] )", "+0%;-0%;0%", "Holidays", "Average store lift against nearby normal weeks."),
     ("Dept Holiday Lift", "DIVIDE ( SUM ( HolidayDept[HolidaySales] ), SUM ( HolidayDept[BaselineSales] ) ) - 1", "+0%;-0%;0%",
      "Holidays", "Department lift in the holiday week."),
@@ -125,11 +126,13 @@ MEASURES = [  # (name, DAX, format, folder, description)
 def tmdl_table(name: str, csv: str, cols) -> str:
     lines = [f"table {name}", f"\tlineageTag: {lineage(name)}", ""]
     for col, typ, fmt, summ in cols:
-        lines += [f"\tcolumn {col}", f"\t\tdataType: {typ}"]
+        q = f"'{col}'" if " " in col else col
+        lines += [f"\tcolumn {q}", f"\t\tdataType: {typ}"]
         if fmt:
             lines.append(f"\t\tformatString: {fmt}")
         lines += [f"\t\tlineageTag: {lineage(name + '.' + col)}", f"\t\tsummarizeBy: {summ}", f"\t\tsourceColumn: {col}", ""]
-    typed = ", ".join(f'{{"{c}", {M_TYPES[t]}}}' for c, t, _, _ in cols)
+    named = [c for c in cols if c[0] != "Method Name"]
+    typed = ", ".join(f'{{"{c}", {M_TYPES[t]}}}' for c, t, _, _ in named)
     lines += [
         f"\tpartition {name} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
         f'\t\t\t\t    Source = Csv.Document(Web.Contents(MartsUrl & "{csv}"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),',
@@ -138,6 +141,13 @@ def tmdl_table(name: str, csv: str, cols) -> str:
         f'\t\t\t\t    Typed = Table.TransformColumnTypes(Blanks, {{{typed}}}, "en-US")',
         "\t\t\t\tin", "\t\t\t\t    Typed", "",
     ]
+    if name == "Accuracy":
+        names = ('[naive = "Last week", seasonal_naive = "Same week last year", seasonal_naive_adjusted = "Last year, level-adjusted", '
+                 'arima_fourier_holidays = "ARIMA + holidays", stl_ets = "STL + ETS"]')
+        i = lines.index("\t\t\t\tin")
+        lines[i - 1] = lines[i - 1] + ","
+        lines.insert(i, f'\t\t\t\t    Named = Table.AddColumn(Typed, "Method Name", each Record.FieldOrDefault({names}, [Method], [Method]), type text)')
+        lines[i + 2] = "\t\t\t\t    Named"
     return "\n".join(lines)
 
 
@@ -299,13 +309,22 @@ def title(text, size=11, show=True):
                                       "fontFamily": lit(f"{FONT} Semibold")}}]}
 
 
+def cat_filter(name, table, column, value):
+    alias = table[0].lower()
+    return {"name": "Filter" + uid(name), "ordinal": 0, "howCreated": "User", "field": col(table, column), "type": "Categorical",
+            "filter": {"Version": 2, "From": [{"Name": alias, "Entity": table, "Type": 0}],
+                       "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": alias}},
+                                                                                "Property": column}}],
+                                                       "Values": [[{"Literal": {"Value": f"'{value}'"}}]]}}}]}}
+
+
 class Page:
     def __init__(self, name, display, width=1280, height=720, kind=None, hidden=False):
         self.name, self.display, self.width, self.height, self.kind, self.hidden = name, display, width, height, kind, hidden
         self.visuals = []
         self.filters = []
 
-    def add(self, vtype, x, y, w, h, roles=None, objects=None, container=None, sort=None, name=None, alt=None):
+    def add(self, vtype, x, y, w, h, roles=None, objects=None, container=None, sort=None, name=None, alt=None, filters=None):
         z = len(self.visuals)
         v = {"visualType": vtype}
         if roles:
@@ -324,6 +343,8 @@ class Page:
             "name": name or uid(f"{self.name}-{z}-{vtype}"),
             "position": {"x": x, "y": y, "z": z * 1000, "width": w, "height": h, "tabOrder": z * 1000},
             "visual": v})
+        if filters:
+            self.visuals[-1]["filterConfig"] = {"filters": [cat_filter(f"{self.name}-{z}-{i}", *f) for i, f in enumerate(filters)]}
         if name == "deptGrowth":
             self.visuals[-1]["isHidden"] = True
         return self
@@ -342,26 +363,27 @@ class Page:
             container={"visualHeader": [{"properties": {"show": lit(False)}}]})
 
 
-def kpi(page, x, y, w, h, label, value, goal=None, trend=None):
+def kpi(page, x, y, w, h, label, value, goal=None, trend=None, units=1000000):
     roles = {"Indicator": [meas(value)]}
     if trend:
         roles["TrendLine"] = [trend]
     if goal:
         roles["Goal"] = [meas(goal)]
     page.add("kpi", x, y, w, h, roles, objects={
-        "indicator": [{"properties": {"fontSize": lit(22), "displayUnits": lit(0)}}],
+        "indicator": [{"properties": {"fontSize": lit(22), "displayUnits": lit(units), "precision": lit(1)}}],
         "trendline": [{"properties": {"show": lit(trend is not None)}}],
         "goals": [{"properties": {"showGoal": lit(goal is not None), "showDistance": lit(goal is not None)}}],
         "status": [{"properties": {"goodColor": color(GREEN), "neutralColor": color(AMBER), "badColor": color(RED)}}]},
         container={**title(label, 10), "background": [{"properties": {"show": lit(True), "color": color(CARD)}}],
                    "border": [{"properties": {"show": lit(True), "color": color(GRID), "radius": lit(8)}}]},
-        alt=f"{label}: current value against last year with weekly trend")
+        alt=f"{label}: latest week against the same week last year, with weekly trend", filters=[("Dates", "Period", "Actual")])
 
 
 def chrome(page, heading, sub):
     """Shared page frame: header text, navigation, reset button and slicers."""
-    page.text(24, 12, 700, 56, [[(heading, 20, INK, f"{FONT} Semibold")], [(sub, 10, MUTED, FONT)]])
-    page.add("pageNavigator", 760, 18, 400, 36, objects={
+    page.text(16, 6, 640, 66, [[(heading, 18, INK, f"{FONT} Semibold")], [(sub, 9, MUTED, FONT)]])
+    page.add("pageNavigator", 680, 18, 480, 36, objects={
+        "pages": [{"properties": {"showHiddenPages": lit(False)}}],
         "fill": [{"properties": {"fillColor": color(CARD)}, "selector": {"id": "default"}},
                  {"properties": {"fillColor": color(BLUE)}, "selector": {"id": "selected"}}],
         "text": [{"properties": {"fontColor": color(INK), "fontSize": lit(10)}, "selector": {"id": "default"}},
@@ -391,8 +413,12 @@ def overview():
     slicer(p, 216, 76, 180, 52, col("Stores", "Store"), "Store")
     slicer(p, 408, 76, 300, 52, col("Dates", "Date"), "Weeks", style="Between")
     week = col("Dates", "Date")
-    kpi(p, 24, 140, 300, 130, "Sales vs last year", "Sales", "Sales LY", week)
-    kpi(p, 336, 140, 300, 130, "Avg weekly sales", "Avg Weekly Sales", None, week)
+    kpi(p, 24, 140, 300, 130, "Latest week vs last year", "Sales", "Sales LY", week)
+    p.add("card", 336, 140, 300, 130, {"Values": [meas("Avg Weekly Sales")]}, name=uid("overview-7-kpi"), objects={
+        "labels": [{"properties": {"fontSize": lit(26), "color": color(BLUE), "labelDisplayUnits": lit(1000000), "labelPrecision": lit(1)}}],
+        "categoryLabels": [{"properties": {"show": lit(False)}}]},
+        container={**title("Avg weekly sales", 10), "background": [{"properties": {"show": lit(True), "color": color(CARD)}}],
+                   "border": [{"properties": {"show": lit(True), "color": color(GRID), "radius": lit(8)}}]}, alt="Average weekly sales")
     for i, (label, m) in enumerate([("Sales per sq ft (52 wks)", "Sales per Sq Ft"), ("Stores shrinking in 2012", "Stores Shrinking")]):
         p.add("card", 648 + i * 312, 140, 300, 130, {"Values": [meas(m)]}, objects={
             "labels": [{"properties": {"fontSize": lit(26), "color": color(BLUE if i == 0 else RED)}}],
@@ -406,7 +432,7 @@ def overview():
                    "legend": [{"properties": {"show": lit(True), "position": lit("TopRight")}}]},
           container={**title("Thanksgiving and the week before Christmas drive the year", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
-          alt="Weekly sales this year against the same weeks last year")
+          alt="Weekly sales this year against the same weeks last year", filters=[("Dates", "Period", "Actual")])
     p.add("clusteredBarChart", 856, 318, 400, 224, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept YoY")]},
           sort=(meas("Dept YoY"), "Descending"), name="deptGrowth",
           objects={"dataPoint": [{"properties": {"fill": color(GREEN)}}], "labels": [{"properties": {"show": lit(True)}}],
@@ -448,7 +474,7 @@ def stores_page():
     slicer(p, 24, 76, 180, 52, col("Stores", "Type"), "Store type")
     p.add("scatterChart", 24, 140, 620, 560,
           {"Category": [col("Stores", "Store")], "X": [meas("Store Size")],
-           "Y": [meas("Sales per Sq Ft")], "Series": [col("Stores", "Type")], "Size": [meas("Sales 52w")]},
+           "Y": [meas("Sales per Sq Ft")], "Series": [col("Stores", "Type")]},
           objects={"categoryLabels": [{"properties": {"show": lit(True)}}]},
           container={**title("Bigger stores do not earn more per square foot", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
@@ -467,7 +493,17 @@ def holidays_page():
     chrome(p, "Holidays & Markdowns", "Lift against nearby normal weeks · markdowns recorded from Nov 2011")
     p.add("pivotTable", 24, 76, 620, 624,
           {"Rows": [col("Depts", "Dept Label")], "Columns": [col("HolidayDept", "Holiday")], "Values": [meas("Dept Holiday Lift")]},
-          objects={"values": [{"properties": {"fontSize": lit(9)}}]},
+          objects={"values": [{"properties": {"fontSize": lit(9)}},
+                              {"properties": {"backColor": {"solid": {"color": {"expr": {"FillRule": {
+                                  "Input": meas("Dept Holiday Lift"),
+                                  "FillRule": {"linearGradient3": {
+                                      "min": {"color": {"Literal": {"Value": f"'{RED}'"}}},
+                                      "mid": {"color": {"Literal": {"Value": "'#FFFFFF'"}}, "value": {"Literal": {"Value": "0D"}}},
+                                      "max": {"color": {"Literal": {"Value": f"'{BLUE}'"}}},
+                                      "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}}},
+                               "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}],
+                                            "metadata": "_Measures.Dept Holiday Lift"}}],
+                   "subTotals": [{"properties": {"rowSubtotals": lit(False), "columnSubtotals": lit(False)}}]},
           container={**title("Which departments need extra stock in the peak weeks", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Holiday lift by department for Thanksgiving and the week before Christmas")
@@ -484,7 +520,7 @@ def holidays_page():
           container={**title("More markdown, no more growth", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Markdown spend as a share of sales against store growth")
-    slicer(p, 1068, 338, 188, 90, col("Markdown Change", "Markdown Change"), "What if markdowns change by", style="Dropdown", single=True)
+    slicer(p, 1068, 338, 188, 90, col("Markdown Change", "Markdown Change"), "Markdown change", style="Dropdown", single=True)
     p.add("card", 1068, 440, 188, 120, {"Values": [meas("Projected Sales Change")]}, objects={
         "labels": [{"properties": {"fontSize": lit(20), "color": color(INK)}}],
         "categoryLabels": [{"properties": {"show": lit(False)}}]},
@@ -506,13 +542,12 @@ def forecast_page():
           container={**title("Next 8 weeks with the 80% range: Thanksgiving and pre-Christmas peaks", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Forecast for the next eight weeks with an 80 percent range")
-    p.add("clusteredBarChart", 856, 140, 400, 330, {"Category": [col("Accuracy", "Method")], "Y": [meas("Error vs Seasonal Naive")]},
+    p.add("clusteredBarChart", 856, 140, 400, 330, {"Category": [col("Accuracy", "Method Name")], "Y": [meas("Error vs Seasonal Naive")]},
           sort=(meas("Error vs Seasonal Naive"), "Ascending"),
           objects={"dataPoint": [{"properties": {"fill": color(GREEN)}}], "labels": [{"properties": {"show": lit(True)}}]},
-          container={**title("Error against 'same week last year' (lower is better)", 11),
+          container={**title("Store-level error against 'same week last year'", 11),
                      "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
-          alt="Forecast error by method relative to seasonal naive")
-    slicer(p, 856, 76, 400, 52, col("Accuracy", "Level"), "Level", style="Dropdown", single=True)
+          alt="Store-level forecast error by method relative to seasonal naive", filters=[("Accuracy", "Level", "Store")])
     p.add("lineChart", 24, 482, 1232, 222, {"Category": [col("Backtest", "Date")], "Y": [meas("Backtest Actual"), meas("Backtest Forecast")]},
           objects={"dataPoint": [{"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Backtest Actual"}},
                                  {"properties": {"fill": color(BLUE)}, "selector": {"metadata": "_Measures.Backtest Forecast"}}]},
@@ -529,15 +564,17 @@ def forecast_page():
 
 def store_detail_page():
     p = Page("storedetail", "Store Detail", kind="Drillthrough", hidden=True)
-    p.text(24, 12, 900, 56, [[("Store detail", 20, INK, f"{FONT} Semibold")],
-                             [("Opened from the Stores page · back arrow returns", 10, MUTED, FONT)]])
+    p.text(16, 6, 900, 66, [[("Store detail", 18, INK, f"{FONT} Semibold")],
+                             [("Opened from the Stores page · back arrow returns", 9, MUTED, FONT)]])
     p.add("actionButton", 1176, 18, 80, 36, objects={
         "icon": [{"properties": {"shapeType": lit("back")}, "selector": {"id": "default"}}]},
         container={"visualLink": [{"properties": {"show": lit(True), "type": lit("Back")}}]}, alt="Back")
     for i, (label, m) in enumerate([("Sales, 52 weeks", "Sales 52w"), ("Sales per sq ft", "Sales per Sq Ft"),
                                     ("Growth 2012", "Store YoY"), ("Next 8 weeks", "Forecast")]):
         p.add("card", 24 + i * 312, 76, 300, 110, {"Values": [meas(m)]}, objects={
-            "labels": [{"properties": {"fontSize": lit(22), "color": color(BLUE)}}],
+            "labels": [{"properties": {"fontSize": lit(22), "color": color(BLUE),
+                                       "labelDisplayUnits": lit(1000000 if m in ("Sales 52w", "Forecast") else 0),
+                                       "labelPrecision": lit(1 if m in ("Sales 52w", "Forecast") else 0)}}],
             "categoryLabels": [{"properties": {"show": lit(False)}}]},
             container={**title(label, 10), "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]}, alt=label)
     p.add("lineChart", 24, 198, 820, 500, {"Category": [col("Dates", "Date")], "Y": [meas("Sales"), meas("Sales LY"), meas("Forecast")]},
@@ -551,7 +588,7 @@ def store_detail_page():
           objects={"dataPoint": [{"properties": {"fill": color(BLUE)}}], "labels": [{"properties": {"show": lit(True)}}]},
           container={**title("Top departments in this store", 11), "background": [{"properties": {"show": lit(True), "color": color(CARD)}}]},
           alt="Top departments in the store")
-    p.filters = [{"name": "Filter" + uid("dt-store"), "ordinal": 0, "field": col("Stores", "Store"), "type": "Categorical", "howCreated": "User"}]
+    p.filters = [{"name": "Filter" + uid("dt-store"), "ordinal": 0, "field": col("Stores", "Store"), "type": "Categorical", "howCreated": "Drillthrough"}]
     return p
 
 
@@ -612,6 +649,7 @@ def write_report(pages):
         if p.hidden:
             page["visibility"] = "HiddenInViewMode"
         if p.kind == "Drillthrough":
+            page["type"] = "Drillthrough"
             f0 = p.filters[0]
             page["pageBinding"] = {"name": uid("binding-" + p.name), "type": "Drillthrough", "parameters": [
                 {"name": "Param_" + f0["name"], "boundFilter": f0["name"], "fieldExpr": f0["field"]}]}

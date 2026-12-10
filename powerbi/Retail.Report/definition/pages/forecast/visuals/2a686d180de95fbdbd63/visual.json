@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "2a686d180de95fbdbd63",
   "position": {
-    "x": 24,
-    "y": 12,
+    "x": 16,
+    "y": 6,
     "z": 0,
-    "width": 700,
-    "height": 56,
+    "width": 640,
+    "height": 66,
     "tabOrder": 0
   },
   "visual": {
@@ -22,7 +22,7 @@
                     "value": "Forecast",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "20pt",
+                      "fontSize": "18pt",
                       "color": "#1F2A37"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "Next 8 weeks per store \u00b7 STL + ETS \u00b7 tested on three 8-week periods in 2012",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "9pt",
                       "color": "#6B7785"
                     }
                   }

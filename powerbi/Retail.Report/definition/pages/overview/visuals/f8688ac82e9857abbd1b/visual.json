@@ -83,7 +83,14 @@
             "displayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "precision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
@@ -177,7 +184,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales vs last year'"
+                  "Value": "'Latest week vs last year'"
                 }
               }
             },
@@ -270,7 +277,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales vs last year: current value against last year with weekly trend'"
+                  "Value": "'Latest week vs last year: latest week against the same week last year, with weekly trend'"
                 }
               }
             }
@@ -278,5 +285,64 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "Filter74813f22641655ed8723",
+        "ordinal": 0,
+        "howCreated": "User",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dates"
+              }
+            },
+            "Property": "Period"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "Dates",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "Period"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Actual'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

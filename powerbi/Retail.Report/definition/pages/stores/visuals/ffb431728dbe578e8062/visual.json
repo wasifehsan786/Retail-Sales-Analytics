@@ -84,24 +84,6 @@
               "nativeQueryRef": "Type"
             }
           ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Sales 52w"
-                }
-              },
-              "queryRef": "_Measures.Sales 52w",
-              "nativeQueryRef": "Sales 52w"
-            }
-          ]
         }
       }
     },

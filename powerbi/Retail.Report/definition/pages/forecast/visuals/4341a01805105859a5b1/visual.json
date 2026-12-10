@@ -2,16 +2,29 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "4341a01805105859a5b1",
   "position": {
-    "x": 760,
+    "x": 680,
     "y": 18,
     "z": 1000,
-    "width": 400,
+    "width": 480,
     "height": 36,
     "tabOrder": 1000
   },
   "visual": {
     "visualType": "pageNavigator",
     "objects": {
+      "pages": [
+        {
+          "properties": {
+            "showHiddenPages": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "fill": [
         {
           "properties": {

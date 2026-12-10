@@ -80,7 +80,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'What if markdowns change by'"
+                  "Value": "'Markdown change'"
                 }
               }
             },
@@ -126,7 +126,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Filter by What if markdowns change by'"
+                  "Value": "'Filter by Markdown change'"
                 }
               }
             }

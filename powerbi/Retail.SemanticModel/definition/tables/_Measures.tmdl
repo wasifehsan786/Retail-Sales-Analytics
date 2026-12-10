@@ -73,8 +73,8 @@ table _Measures
 		displayFolder: Departments
 		lineageTag: b1cf13c3-327e-5bb2-b58d-9a360953bdf8
 
-	/// Department growth, Jan-Oct 2012 vs 2011.
-	measure 'Dept YoY' = DIVIDE ( SUM ( StoreDept[SalesYTD2012] ), SUM ( StoreDept[SalesYTD2011] ) ) - 1
+	/// Department growth, Jan-Oct 2012 vs 2011 (departments with at least $5M last year).
+	measure 'Dept YoY' = VAR LastYear = SUM ( StoreDept[SalesYTD2011] ) RETURN IF ( LastYear >= 5000000, DIVIDE ( SUM ( StoreDept[SalesYTD2012] ), LastYear ) - 1 )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Departments
 		lineageTag: 917f3cdf-5651-5af8-a907-612ba53bc29e

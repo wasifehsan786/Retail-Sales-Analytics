@@ -10,10 +10,10 @@
     "tabOrder": 7000
   },
   "visual": {
-    "visualType": "kpi",
+    "visualType": "card",
     "query": {
       "queryState": {
-        "Indicator": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -30,114 +30,55 @@
               "nativeQueryRef": "Avg Weekly Sales"
             }
           ]
-        },
-        "TrendLine": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Dates"
-                    }
-                  },
-                  "Property": "Date"
-                }
-              },
-              "queryRef": "Dates.Date",
-              "nativeQueryRef": "Date"
-            }
-          ]
         }
       }
     },
     "objects": {
-      "indicator": [
+      "labels": [
         {
           "properties": {
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "22D"
+                  "Value": "26D"
                 }
               }
             },
-            "displayUnits": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F6FB2'"
+                    }
+                  }
+                }
+              }
+            },
+            "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
           }
         }
       ],
-      "trendline": [
+      "categoryLabels": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "goals": [
-        {
-          "properties": {
-            "showGoal": {
-              "expr": {
-                "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "showDistance": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "status": [
-        {
-          "properties": {
-            "goodColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#3C8D5A'"
-                    }
-                  }
-                }
-              }
-            },
-            "neutralColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E8A33D'"
-                    }
-                  }
-                }
-              }
-            },
-            "badColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#C8553D'"
-                    }
-                  }
                 }
               }
             }
@@ -252,7 +193,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg weekly sales: current value against last year with weekly trend'"
+                  "Value": "'Average weekly sales'"
                 }
               }
             }
