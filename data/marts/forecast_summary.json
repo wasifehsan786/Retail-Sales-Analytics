@@ -1,0 +1,140 @@
+{
+  "test_periods": ["2012-05-18", "2012-07-13", "2012-09-07"],
+  "horizon_weeks": 8,
+  "best": {
+    "Chain": "stl_ets",
+    "Store": "stl_ets",
+    "Store-Dept": "stl_ets"
+  },
+  "accuracy": [
+    {
+      "Level": "Chain",
+      "Method": "arima_fourier_holidays",
+      "WMAE": 1108089.662913,
+      "MAPE": 0.021825,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": -0.125036
+    },
+    {
+      "Level": "Chain",
+      "Method": "naive",
+      "WMAE": 2598141.123333,
+      "MAPE": 0.057642,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": 1.051531
+    },
+    {
+      "Level": "Chain",
+      "Method": "seasonal_naive",
+      "WMAE": 1266439.989583,
+      "MAPE": 0.025524,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": 0
+    },
+    {
+      "Level": "Chain",
+      "Method": "seasonal_naive_adjusted",
+      "WMAE": 1051427.568382,
+      "MAPE": 0.022093,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": -0.169777
+    },
+    {
+      "Level": "Chain",
+      "Method": "stl_ets",
+      "WMAE": 945433.580836,
+      "MAPE": 0.018591,
+      "Origins": 3,
+      "Best": true,
+      "VsSeasonalNaive": -0.253471
+    },
+    {
+      "Level": "Store",
+      "Method": "arima_fourier_holidays",
+      "WMAE": 40639.113095,
+      "MAPE": 0.03731,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": -0.274058
+    },
+    {
+      "Level": "Store",
+      "Method": "naive",
+      "WMAE": 79803.078741,
+      "MAPE": 0.077798,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": 0.425533
+    },
+    {
+      "Level": "Store",
+      "Method": "seasonal_naive",
+      "WMAE": 55981.209318,
+      "MAPE": 0.055445,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": 0
+    },
+    {
+      "Level": "Store",
+      "Method": "seasonal_naive_adjusted",
+      "WMAE": 37704.295923,
+      "MAPE": 0.036226,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": -0.326483
+    },
+    {
+      "Level": "Store",
+      "Method": "stl_ets",
+      "WMAE": 35281.370747,
+      "MAPE": 0.033286,
+      "Origins": 3,
+      "Best": true,
+      "VsSeasonalNaive": -0.369764
+    },
+    {
+      "Level": "Store-Dept",
+      "Method": "naive",
+      "WMAE": 2217.616589,
+      "MAPE": 0.231254,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": 0.457401
+    },
+    {
+      "Level": "Store-Dept",
+      "Method": "seasonal_naive",
+      "WMAE": 1521.623726,
+      "MAPE": 0.150554,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": 0
+    },
+    {
+      "Level": "Store-Dept",
+      "Method": "seasonal_naive_adjusted",
+      "WMAE": 1341.287788,
+      "MAPE": 0.143702,
+      "Origins": 3,
+      "Best": false,
+      "VsSeasonalNaive": -0.118515
+    },
+    {
+      "Level": "Store-Dept",
+      "Method": "stl_ets",
+      "WMAE": 1141.236832,
+      "MAPE": 0.120557,
+      "Origins": 3,
+      "Best": true,
+      "VsSeasonalNaive": -0.249987
+    }
+  ],
+  "next8_total": 460595047.056071,
+  "next8_first_week": "2012-11-02",
+  "next8_last_week": "2012-12-21"
+}

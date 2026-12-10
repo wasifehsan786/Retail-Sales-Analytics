@@ -1,0 +1,6 @@
+pandas==2.2.3
+numpy<2.3
+statsmodels>=0.14
+scipy>=1.11
+pytest>=8
+kaggle>=1.6
