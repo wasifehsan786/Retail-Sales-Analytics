@@ -1,0 +1,39 @@
+relationship c357bd11-fa4d-57b6-a354-7b0c52fbbccc
+	fromColumn: StoreWeek.Store
+	toColumn: Stores.Store
+
+relationship fc45211e-3faf-527a-8579-7eedf9141793
+	fromColumn: StoreWeek.Date
+	toColumn: Dates.Date
+
+relationship f380ef7b-82ad-593e-a249-4f1980cf483f
+	fromColumn: StoreDept.Store
+	toColumn: Stores.Store
+
+relationship a992b795-943b-5946-82cc-a93f6a1d82d2
+	fromColumn: StoreDept.Dept
+	toColumn: Depts.Dept
+
+relationship cad0c3ec-ebfc-5628-9a87-659144603f4b
+	fromColumn: DeptWeek.Dept
+	toColumn: Depts.Dept
+
+relationship 84b5c8cd-970f-59bc-a1fb-cbc317c9d089
+	fromColumn: DeptWeek.Date
+	toColumn: Dates.Date
+
+relationship fb099dea-1395-5c6d-b962-d582b0ed5311
+	fromColumn: HolidayDept.Dept
+	toColumn: Depts.Dept
+
+relationship 9d48a75a-3da5-5b9c-9c5c-de9d37f639c9
+	fromColumn: StoreForecast.Store
+	toColumn: Stores.Store
+
+relationship ff6a3fac-6ec2-5062-9e3c-62232299d938
+	fromColumn: StoreForecast.Date
+	toColumn: Dates.Date
+
+relationship 20b1b6d5-32e0-5f3c-a6f2-0333881afb78
+	fromColumn: Backtest.Store
+	toColumn: Stores.Store

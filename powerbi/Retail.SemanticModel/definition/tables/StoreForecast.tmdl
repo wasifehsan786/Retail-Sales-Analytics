@@ -1,0 +1,67 @@
+table StoreForecast
+	lineageTag: 25e10289-64d2-51ab-84a3-2f9e03bd6bbf
+
+	column Store
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e11e2df-652a-5378-a2e3-bdb36f0c42b7
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 52609ec5-624c-54c7-8ffe-9d4aaec039a5
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Forecast
+		dataType: double
+		formatString: $#,0
+		lineageTag: 3a6e5994-27cf-5c2d-bf6b-79693ce20f71
+		summarizeBy: sum
+		sourceColumn: Forecast
+
+	column Lo80
+		dataType: double
+		formatString: $#,0
+		lineageTag: 9d159ae7-701b-5ed6-8858-115d708d39c7
+		summarizeBy: sum
+		sourceColumn: Lo80
+
+	column Hi80
+		dataType: double
+		formatString: $#,0
+		lineageTag: 6f167a3f-7edd-5620-9646-5c67195b4453
+		summarizeBy: sum
+		sourceColumn: Hi80
+
+	column Lo95
+		dataType: double
+		formatString: $#,0
+		lineageTag: 5e930b6c-6872-5886-bbf5-9ce26c66f09a
+		summarizeBy: sum
+		sourceColumn: Lo95
+
+	column Hi95
+		dataType: double
+		formatString: $#,0
+		lineageTag: 8c5ca99b-e45b-5e96-85db-0ac9e5b6aa12
+		summarizeBy: sum
+		sourceColumn: Hi95
+
+	column Method
+		dataType: string
+		lineageTag: b20cbb7b-e0ef-57a5-9b5c-6ffa167770b6
+		summarizeBy: none
+		sourceColumn: Method
+
+	partition StoreForecast = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "forecast_store_next8.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Store", Int64.Type}, {"Date", type date}, {"Forecast", type number}, {"Lo80", type number}, {"Hi80", type number}, {"Lo95", type number}, {"Hi95", type number}, {"Method", type text}}, "en-US")
+				in
+				    Typed

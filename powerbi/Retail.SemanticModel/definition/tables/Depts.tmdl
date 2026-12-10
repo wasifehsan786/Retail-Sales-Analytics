@@ -1,0 +1,27 @@
+table Depts
+	lineageTag: 348ae05b-d3e0-5d66-a79b-7aed9e26bbff
+
+	column Dept
+		dataType: int64
+		formatString: 0
+		lineageTag: 01eda6f9-b554-52f3-956c-02fb42467ce0
+		summarizeBy: none
+		sourceColumn: Dept
+
+	column 'Dept Label'
+		dataType: string
+		lineageTag: 7e79f71b-4a0c-5d37-86f2-648b94c40fb0
+		summarizeBy: none
+		sourceColumn: Dept Label
+		sortByColumn: Dept
+
+	partition Depts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "store_dept_52w.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Dept = Table.Distinct(Table.TransformColumnTypes(Table.SelectColumns(Headers, {"Dept"}), {{"Dept", Int64.Type}})),
+				    Label = Table.AddColumn(Dept, "Dept Label", each "Dept " & Text.From([Dept]), type text)
+				in
+				    Label

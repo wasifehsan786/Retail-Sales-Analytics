@@ -1,0 +1,33 @@
+table DeptWeek
+	lineageTag: a21e144a-f329-5f65-bca3-b0fa37fdd5e3
+
+	column Dept
+		dataType: int64
+		formatString: 0
+		lineageTag: ac138767-ec34-5726-a71c-771aa12b8ca1
+		summarizeBy: none
+		sourceColumn: Dept
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 3148b6b6-6656-5732-824e-a2c994752b59
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Sales
+		dataType: double
+		formatString: $#,0
+		lineageTag: 6a69cf60-79d4-515f-b58f-685bad2ebc8f
+		summarizeBy: sum
+		sourceColumn: Sales
+
+	partition DeptWeek = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "dept_week.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Dept", Int64.Type}, {"Date", type date}, {"Sales", type number}}, "en-US")
+				in
+				    Typed

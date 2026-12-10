@@ -1,0 +1,88 @@
+table Stores
+	lineageTag: 148ad46f-3958-5143-a6e3-899b292d4afe
+
+	column Store
+		dataType: int64
+		formatString: 0
+		lineageTag: 3fdaaba5-77a8-52ba-b4e5-8fca01e53204
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Type
+		dataType: string
+		lineageTag: d2682f59-2981-5b38-ac7d-a59ea0f2d351
+		summarizeBy: none
+		sourceColumn: Type
+
+	column Size
+		dataType: int64
+		formatString: #,0
+		lineageTag: 501074c0-90a7-5656-a884-4c3cb5837475
+		summarizeBy: sum
+		sourceColumn: Size
+
+	column Sales52w
+		dataType: double
+		formatString: $#,0
+		lineageTag: ff8d3545-ccd2-5cd1-adeb-10e59a89e605
+		summarizeBy: sum
+		sourceColumn: Sales52w
+
+	column SalesPerSqFt
+		dataType: double
+		formatString: $#,0
+		lineageTag: 18c81b94-2d56-5185-9b9e-2e9271857563
+		summarizeBy: average
+		sourceColumn: SalesPerSqFt
+
+	column RankPerSqFt
+		dataType: int64
+		formatString: 0
+		lineageTag: efaa85cb-d4c8-550e-b21f-47f010df3339
+		summarizeBy: none
+		sourceColumn: RankPerSqFt
+
+	column TypeMedianPerSqFt
+		dataType: double
+		formatString: $#,0
+		lineageTag: 8242e9f0-e000-5110-a612-a82b14736dfe
+		summarizeBy: average
+		sourceColumn: TypeMedianPerSqFt
+
+	column VsTypeMedian
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ed5604df-e60e-572b-841a-a4cf60397dcc
+		summarizeBy: average
+		sourceColumn: VsTypeMedian
+
+	column SalesYTD2012
+		dataType: double
+		formatString: $#,0
+		lineageTag: c6b83ae3-d18e-5c29-b852-4ea367aaf988
+		summarizeBy: sum
+		sourceColumn: SalesYTD2012
+
+	column SalesYTD2011
+		dataType: double
+		formatString: $#,0
+		lineageTag: 65177b47-e5b2-5f1c-a9da-b3f8399e3373
+		summarizeBy: sum
+		sourceColumn: SalesYTD2011
+
+	column YoYGrowth
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9b9cf9d9-ed30-5fd2-a3d4-990a824ab4b6
+		summarizeBy: average
+		sourceColumn: YoYGrowth
+
+	partition Stores = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "stores.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Store", Int64.Type}, {"Type", type text}, {"Size", Int64.Type}, {"Sales52w", type number}, {"SalesPerSqFt", type number}, {"RankPerSqFt", Int64.Type}, {"TypeMedianPerSqFt", type number}, {"VsTypeMedian", type number}, {"SalesYTD2012", type number}, {"SalesYTD2011", type number}, {"YoYGrowth", type number}}, "en-US")
+				in
+				    Typed

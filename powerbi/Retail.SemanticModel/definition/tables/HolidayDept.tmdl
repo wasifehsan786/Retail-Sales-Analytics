@@ -1,0 +1,46 @@
+table HolidayDept
+	lineageTag: b10c2618-e233-5e41-9f27-3e6fee23b8e0
+
+	column Dept
+		dataType: int64
+		formatString: 0
+		lineageTag: f05b768a-fd8c-5a00-8895-61793f4a6799
+		summarizeBy: none
+		sourceColumn: Dept
+
+	column Holiday
+		dataType: string
+		lineageTag: 59252e13-9164-50f4-83ed-9f82ff7aa62b
+		summarizeBy: none
+		sourceColumn: Holiday
+
+	column HolidaySales
+		dataType: double
+		formatString: $#,0
+		lineageTag: 687fee77-d14c-55fc-8cf1-80111a65d1b7
+		summarizeBy: sum
+		sourceColumn: HolidaySales
+
+	column BaselineSales
+		dataType: double
+		formatString: $#,0
+		lineageTag: 4ed82d08-2402-59e9-873c-b57a4b7fe8e4
+		summarizeBy: sum
+		sourceColumn: BaselineSales
+
+	column Lift
+		dataType: double
+		formatString: 0%
+		lineageTag: 52f1814d-3566-5068-bfcf-5b43d2c087d5
+		summarizeBy: average
+		sourceColumn: Lift
+
+	partition HolidayDept = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "holiday_lift_dept.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Dept", Int64.Type}, {"Holiday", type text}, {"HolidaySales", type number}, {"BaselineSales", type number}, {"Lift", type number}}, "en-US")
+				in
+				    Typed
