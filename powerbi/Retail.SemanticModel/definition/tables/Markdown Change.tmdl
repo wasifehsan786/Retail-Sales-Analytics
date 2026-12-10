@@ -1,0 +1,16 @@
+table 'Markdown Change'
+	lineageTag: a0e0892c-86b5-5727-9f23-53fcb4c698f1
+
+	column 'Markdown Change'
+		dataType: double
+		isDataTypeInferred
+		formatString: +0%;-0%;0%
+		lineageTag: 7c517981-455d-5283-add8-dceb2bcc5d12
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Markdown Change' = calculated
+		mode: import
+		source = GENERATESERIES ( -0.5, 1, 0.25 )
+
+	annotation PBI_Id = whatif-markdown

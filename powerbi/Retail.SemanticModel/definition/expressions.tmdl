@@ -1,0 +1,5 @@
+expression MartsUrl = "https://raw.githubusercontent.com/wasifehsan786/Retail-Sales-Analytics/main/data/marts/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 033c50f7-a51e-5f8d-a1ff-c84274f25f48
+
+	annotation PBI_ResultType = Text
+

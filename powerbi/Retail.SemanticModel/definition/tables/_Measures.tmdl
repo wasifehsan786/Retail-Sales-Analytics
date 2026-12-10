@@ -1,0 +1,178 @@
+table _Measures
+	lineageTag: 24818269-6d23-5775-bf3e-4708afff7dd3
+
+	/// Weekly sales in the current filter, returns included.
+	measure Sales = SUM ( StoreWeek[Sales] )
+		formatString: $#,0
+		displayFolder: Sales
+		lineageTag: 2b4de03d-7a28-5ce6-9a66-c7844395dfd5
+
+	/// Sales of the same weeks one year (52 weeks) earlier.
+	measure 'Sales LY' = VAR LastYearWeeks = VALUES ( Dates[DateLY] ) RETURN CALCULATE ( [Sales], TREATAS ( LastYearWeeks, Dates[Date] ) )
+		formatString: $#,0
+		displayFolder: Sales
+		lineageTag: df6c70f9-165c-55f3-a1f5-c3bce033218a
+
+	/// Change against the same weeks last year.
+	measure 'YoY %' = DIVIDE ( [Sales] - [Sales LY], [Sales LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: f3d1caa8-d029-5a85-855e-6cf46510a5e8
+
+	/// Average sales per week in the selection.
+	measure 'Avg Weekly Sales' = AVERAGEX ( VALUES ( Dates[Date] ), [Sales] )
+		formatString: $#,0
+		displayFolder: Sales
+		lineageTag: 5644b43c-7c0f-5de5-97c2-14c71703808e
+
+	/// Sales in the 52 weeks to 26 Oct 2012.
+	measure 'Sales 52w' = SUM ( Stores[Sales52w] )
+		formatString: $#,0
+		displayFolder: Stores
+		lineageTag: a155a16d-e058-5ea3-ab34-eade7d961290
+
+	/// Last 52 weeks' sales per square foot of store space.
+	measure 'Sales per Sq Ft' = DIVIDE ( SUM ( Stores[Sales52w] ), SUM ( Stores[Size] ) )
+		formatString: $#,0
+		displayFolder: Stores
+		lineageTag: 3ef9804e-a67c-5e9b-a9b7-b20b6ac986a8
+
+	/// Stores whose Jan-Oct 2012 sales were below the same weeks of 2011.
+	measure 'Stores Shrinking' = COUNTROWS ( FILTER ( Stores, Stores[YoYGrowth] < 0 ) )
+		formatString: 0
+		displayFolder: Stores
+		lineageTag: 7a258fae-5d44-59fe-a99d-2a0230b5fadf
+
+	/// Selling space in square feet.
+	measure 'Store Size' = SUM ( Stores[Size] )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: 96e7276d-fd6e-5776-86df-91c9a12a84a6
+
+	/// Stores in the selection.
+	measure 'Store Count' = DISTINCTCOUNT ( Stores[Store] )
+		formatString: 0
+		displayFolder: Stores
+		lineageTag: 79c7a299-05d2-5144-8072-21696d11a1ab
+
+	/// Jan-Oct 2012 against the same weeks of 2011.
+	measure 'Store YoY' = DIVIDE ( SUM ( Stores[SalesYTD2012] ), SUM ( Stores[SalesYTD2011] ) ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Stores
+		lineageTag: 9d54cf1c-f306-52a7-8a55-6c5cb3ba61a2
+
+	/// Department sales, last 52 weeks.
+	measure 'Dept Sales 52w' = SUM ( StoreDept[Sales52w] )
+		formatString: $#,0
+		displayFolder: Departments
+		lineageTag: 9f1b9ddc-b135-5035-bb1a-305e98c3289c
+
+	/// Share of the selection's sales.
+	measure 'Dept Share' = DIVIDE ( [Dept Sales 52w], CALCULATE ( [Dept Sales 52w], ALL ( Depts ) ) )
+		formatString: 0.0%
+		displayFolder: Departments
+		lineageTag: b1cf13c3-327e-5bb2-b58d-9a360953bdf8
+
+	/// Department growth, Jan-Oct 2012 vs 2011.
+	measure 'Dept YoY' = DIVIDE ( SUM ( StoreDept[SalesYTD2012] ), SUM ( StoreDept[SalesYTD2011] ) ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Departments
+		lineageTag: 917f3cdf-5651-5af8-a907-612ba53bc29e
+
+	/// Average store lift against nearby normal weeks.
+	measure 'Holiday Lift' = AVERAGE ( HolidayLift[Lift] )
+		formatString: +0%;-0%;0%
+		displayFolder: Holidays
+		lineageTag: 4e1f2725-4e40-5a59-95a0-a4335bd50341
+
+	/// Department lift in the holiday week.
+	measure 'Dept Holiday Lift' = DIVIDE ( SUM ( HolidayDept[HolidaySales] ), SUM ( HolidayDept[BaselineSales] ) ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: Holidays
+		lineageTag: 0b4919b9-49f0-5a28-8bca-50c54983b9b9
+
+	/// Markdown spend (from 11 Nov 2011).
+	measure Markdown = SUM ( StoreWeek[MarkDownTotal] )
+		formatString: $#,0
+		displayFolder: Markdowns
+		lineageTag: a0232b27-1992-5e2f-8106-42186aeb1a64
+
+	/// Markdown spend relative to sales in the markdown period.
+	measure 'Markdown % of Sales' = DIVIDE ( [Markdown], CALCULATE ( [Sales], StoreWeek[Date] >= DATE ( 2011, 11, 11 ) ) )
+		formatString: 0.0%
+		displayFolder: Markdowns
+		lineageTag: dacd4150-431c-535a-a521-74a5b88df52a
+
+	/// What-if: change in markdown spend.
+	measure 'Markdown Change %' = SELECTEDVALUE ( 'Markdown Change'[Markdown Change], 0 )
+		formatString: +0%;-0%;0%
+		displayFolder: Markdowns
+		lineageTag: 760a400d-787d-5ca4-b270-c184ed9bfac5
+
+	/// Average store-week sales change from the markdown model (log-log, elasticity 0.0085; its interval includes zero).
+	measure 'Projected Sales Change' = VAR Elasticity = 0.0085 VAR Change = [Markdown Change %] RETURN AVERAGEX ( FILTER ( StoreWeek, StoreWeek[Date] >= DATE ( 2011, 11, 11 ) ), Elasticity * ( LN ( 1 + StoreWeek[MarkDownTotal] * ( 1 + Change ) / 1000 ) - LN ( 1 + StoreWeek[MarkDownTotal] / 1000 ) ) )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Markdowns
+		lineageTag: b871ea84-7f75-52eb-b8ac-e82eb0ad6928
+
+	/// Next 8 weeks, STL + ETS per store.
+	measure Forecast = SUM ( StoreForecast[Forecast] )
+		formatString: $#,0
+		displayFolder: Forecast
+		lineageTag: 1e65da3c-b210-5043-a091-9f12930c9854
+
+	/// Lower end of the 80% range.
+	measure 'Forecast Low 80' = SUM ( StoreForecast[Lo80] )
+		formatString: $#,0
+		displayFolder: Forecast
+		lineageTag: 6a405877-dc76-57d0-81b7-614908d41ee4
+
+	/// Upper end of the 80% range.
+	measure 'Forecast High 80' = SUM ( StoreForecast[Hi80] )
+		formatString: $#,0
+		displayFolder: Forecast
+		lineageTag: d65b69a1-4d76-5269-96e0-5e4183769dab
+
+	/// Actual sales in the test weeks.
+	measure 'Backtest Actual' = SUM ( Backtest[Actual] )
+		formatString: $#,0
+		displayFolder: Forecast
+		lineageTag: b582ba9a-7071-53c9-aa27-4f9de2cef2c4
+
+	/// Forecast for the test weeks.
+	measure 'Backtest Forecast' = SUM ( Backtest[Forecast] )
+		formatString: $#,0
+		displayFolder: Forecast
+		lineageTag: 069688e7-d1fe-5ce6-817b-42f139aa3198
+
+	/// Absolute error as a share of actual sales.
+	measure 'Backtest Error %' = DIVIDE ( SUMX ( Backtest, ABS ( Backtest[Actual] - Backtest[Forecast] ) ), [Backtest Actual] )
+		formatString: 0.0%
+		displayFolder: Forecast
+		lineageTag: 2306fb09-20ce-544c-8175-105872d82595
+
+	/// WMAE relative to 'same week last year'; negative is better.
+	measure 'Error vs Seasonal Naive' = AVERAGE ( Accuracy[VsSeasonalNaive] )
+		formatString: +0%;-0%;0%
+		displayFolder: Forecast
+		lineageTag: b908ad4f-3ef1-5655-8c98-d30d5880f1f9
+
+	/// Latest week in the data.
+	measure 'Last Week' = FORMAT ( MAX ( StoreWeek[Date] ), "d mmm yyyy" )
+		displayFolder: Labels
+		lineageTag: d7a8fdaf-c87e-5200-ba4d-3ee24d44151e
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"Placeholder"}, {})
+				in
+				    Source
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 4359945c-cb08-59f8-9924-a64dcafdd8eb
+		summarizeBy: none
+		sourceColumn: Placeholder

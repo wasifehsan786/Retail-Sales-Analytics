@@ -1,0 +1,59 @@
+table Backtest
+	lineageTag: e1edc821-5c0b-5176-a8b1-e29454666540
+
+	column Level
+		dataType: string
+		lineageTag: 60804f46-cfcc-5dfb-b485-11c5706450a7
+		summarizeBy: none
+		sourceColumn: Level
+
+	column Origin
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e61ec678-67d3-5651-b5a6-de53e4ec8070
+		summarizeBy: none
+		sourceColumn: Origin
+
+	column Method
+		dataType: string
+		lineageTag: 8a222d73-cd60-50e2-96d3-8835057a6b4e
+		summarizeBy: none
+		sourceColumn: Method
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 00885442-49c6-520d-96ad-bc9eb768e080
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Actual
+		dataType: double
+		formatString: $#,0
+		lineageTag: e673dc1c-1aec-522b-abe8-788e027305b2
+		summarizeBy: sum
+		sourceColumn: Actual
+
+	column Forecast
+		dataType: double
+		formatString: $#,0
+		lineageTag: 2facb416-653c-5b4a-8a61-6ee483b0223e
+		summarizeBy: sum
+		sourceColumn: Forecast
+
+	column Store
+		dataType: int64
+		formatString: 0
+		lineageTag: 8efd077a-ee2a-5df6-8234-69a591faa5e1
+		summarizeBy: none
+		sourceColumn: Store
+
+	partition Backtest = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "forecast_backtest_store.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Level", type text}, {"Origin", type date}, {"Method", type text}, {"Date", type date}, {"Actual", type number}, {"Forecast", type number}, {"Store", Int64.Type}}, "en-US")
+				in
+				    Typed

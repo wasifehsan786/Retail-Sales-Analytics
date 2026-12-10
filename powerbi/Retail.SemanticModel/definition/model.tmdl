@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table _Measures
+ref table Dates
+ref table Depts
+ref table 'Markdown Change'
+ref table StoreWeek
+ref table Stores
+ref table StoreDept
+ref table DeptWeek
+ref table HolidayLift
+ref table HolidayDept
+ref table StoreForecast
+ref table Backtest
+ref table Accuracy
+

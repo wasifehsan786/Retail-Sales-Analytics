@@ -1,0 +1,54 @@
+table StoreDept
+	lineageTag: efbd692a-02e5-5660-8569-117a636c360f
+
+	column Store
+		dataType: int64
+		formatString: 0
+		lineageTag: cdaaa366-df66-558a-9b42-898ca9906f41
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Dept
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d873cdf-433a-56de-b560-639313f7f8da
+		summarizeBy: none
+		sourceColumn: Dept
+
+	column Sales52w
+		dataType: double
+		formatString: $#,0
+		lineageTag: ce1c1c0a-1022-574a-b8f6-e55f25339727
+		summarizeBy: sum
+		sourceColumn: Sales52w
+
+	column SalesYTD2012
+		dataType: double
+		formatString: $#,0
+		lineageTag: b4046f8e-2b27-57cd-bbde-5ffdb7b2f778
+		summarizeBy: sum
+		sourceColumn: SalesYTD2012
+
+	column SalesYTD2011
+		dataType: double
+		formatString: $#,0
+		lineageTag: f66167f9-959a-5461-a250-050222168adb
+		summarizeBy: sum
+		sourceColumn: SalesYTD2011
+
+	column YoYGrowth
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 3ef0a53f-39bd-542d-b728-f28a5b414bde
+		summarizeBy: average
+		sourceColumn: YoYGrowth
+
+	partition StoreDept = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(MartsUrl & "store_dept_52w.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Store", Int64.Type}, {"Dept", Int64.Type}, {"Sales52w", type number}, {"SalesYTD2012", type number}, {"SalesYTD2011", type number}, {"YoYGrowth", type number}}, "en-US")
+				in
+				    Typed
