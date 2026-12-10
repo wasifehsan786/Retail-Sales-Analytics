@@ -1,0 +1,30 @@
+{
+  "rows": 421570,
+  "stores": 45,
+  "departments": 81,
+  "weeks": 143,
+  "first_week": "2010-02-05",
+  "last_week": "2012-10-26",
+  "total_sales": 6737218987.11,
+  "return_rows": 1285,
+  "sales_52w": 2498373316.7000003,
+  "per_sqft_median_by_type": {
+    "A": 364.5774218337986,
+    "B": 452.7799105865821,
+    "C": 623.6165623163266
+  },
+  "per_sqft_best_store": 43,
+  "per_sqft_worst_store": 9,
+  "per_sqft_spread": 3.3361272814463936,
+  "chain_yoy_growth": 0.025730435972376897,
+  "stores_shrinking": 8,
+  "worst_store_growth": -0.17501874792914052,
+  "lift_pre_christmas": 0.6926303704694533,
+  "lift_thanksgiving": 0.4041173805155019,
+  "lift_christmas_flagged": -0.03198785170659037,
+  "lift_super_bowl": 0.07176310854027411,
+  "lift_labor_day": 0.03543189322828374,
+  "markdown_elasticity": 0.00847135423330897,
+  "markdown_low95": -0.0029531109656263863,
+  "markdown_high95": 0.019895819432244326
+}

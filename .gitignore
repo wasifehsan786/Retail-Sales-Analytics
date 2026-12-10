@@ -1,0 +1,16 @@
+# Kaggle files stay local (competition rules); see data/README.md
+data/raw/*
+!data/raw/.gitkeep
+# environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.Rhistory
+.RData
+.Rproj.user/
+# Power BI and Excel local files
+*.pbix.bak
+.pbi/localSettings.json
+.pbi/cache.abf
+~$*
