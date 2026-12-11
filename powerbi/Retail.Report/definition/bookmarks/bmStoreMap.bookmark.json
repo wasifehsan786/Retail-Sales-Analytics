@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Map",
+  "name": "bmStoreMap",
+  "options": {
+    "targetVisualNames": [
+      "storeMap",
+      "storeRank",
+      "storeDrivers"
+    ],
+    "suppressData": true,
+    "suppressActiveSection": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "stores",
+    "sections": {
+      "stores": {
+        "visualContainers": {
+          "storeRank": {
+            "singleVisual": {
+              "visualType": "clusteredBarChart",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "storeDrivers": {
+            "singleVisual": {
+              "visualType": "decompositionTreeVisual",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -48,6 +48,26 @@ table Backtest
 		summarizeBy: none
 		sourceColumn: Store
 
+	column 'Method Name'
+		dataType: string
+		lineageTag: 8a82fefd-f5a7-5ad5-8559-bb432e48c6de
+		summarizeBy: none
+		sourceColumn: Method Name
+
+	column 'Weeks Ahead'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3164e049-9df0-5162-9748-4bc845bce6b0
+		summarizeBy: none
+		sourceColumn: Weeks Ahead
+
+	column 'Test Period'
+		dataType: string
+		lineageTag: 5d03a178-5d55-5093-acf8-ead7764b277c
+		summarizeBy: none
+		sourceColumn: Test Period
+		sortByColumn: Origin
+
 	partition Backtest = m
 		mode: import
 		source =
@@ -55,6 +75,9 @@ table Backtest
 				    Source = Csv.Document(Web.Contents(MartsUrl & "forecast_backtest_store.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
-				    Typed = Table.TransformColumnTypes(Blanks, {{"Level", type text}, {"Origin", type date}, {"Method", type text}, {"Date", type date}, {"Actual", type number}, {"Forecast", type number}, {"Store", Int64.Type}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Level", type text}, {"Origin", type date}, {"Method", type text}, {"Date", type date}, {"Actual", type number}, {"Forecast", type number}, {"Store", Int64.Type}}, "en-US"),
+				    Add0 = Table.AddColumn(Typed, "Method Name", each Record.FieldOrDefault([naive = "Last week", seasonal_naive = "Same week last year", seasonal_naive_adjusted = "Last year, level-adjusted", arima_fourier_holidays = "ARIMA + holidays", stl_ets = "STL + ETS (chosen)"], [Method], [Method]), type text),
+				    Add1 = Table.AddColumn(Add0, "Weeks Ahead", each Number.IntegerDivide(Duration.Days([Date] - [Origin]), 7), Int64.Type),
+				    Add2 = Table.AddColumn(Add1, "Test Period", each Date.ToText(Date.AddDays([Origin], 7), "d MMM", "en-US") & " – " & Date.ToText(Date.AddDays([Origin], 56), "d MMM", "en-US"), type text)
 				in
-				    Typed
+				    Add2

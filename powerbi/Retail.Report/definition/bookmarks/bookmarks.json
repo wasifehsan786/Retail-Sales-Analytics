@@ -6,7 +6,16 @@
       "displayName": "Departments",
       "children": [
         "bmDeptTop",
-        "bmDeptGrowth"
+        "bmDeptMovers"
+      ]
+    },
+    {
+      "name": "storeView",
+      "displayName": "Stores",
+      "children": [
+        "bmStoreMap",
+        "bmStoreRank",
+        "bmStoreDrivers"
       ]
     }
   ]

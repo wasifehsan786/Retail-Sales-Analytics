@@ -5,7 +5,7 @@
   "options": {
     "targetVisualNames": [
       "deptTop",
-      "deptGrowth"
+      "deptMovers"
     ],
     "suppressData": true,
     "suppressActiveSection": true
@@ -16,7 +16,7 @@
     "sections": {
       "overview": {
         "visualContainers": {
-          "deptGrowth": {
+          "deptMovers": {
             "singleVisual": {
               "visualType": "clusteredBarChart",
               "display": {

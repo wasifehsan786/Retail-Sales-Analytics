@@ -77,6 +77,19 @@ table Stores
 		summarizeBy: average
 		sourceColumn: YoYGrowth
 
+	column 'Store Label'
+		dataType: string
+		lineageTag: 1a21d54b-fee8-51b5-96f3-55da92947bc2
+		summarizeBy: none
+		sourceColumn: Store Label
+		sortByColumn: Store
+
+	column Status
+		dataType: string
+		lineageTag: 496e7f08-9335-571c-a600-5c9d2b075adf
+		summarizeBy: none
+		sourceColumn: Status
+
 	partition Stores = m
 		mode: import
 		source =
@@ -84,6 +97,8 @@ table Stores
 				    Source = Csv.Document(Web.Contents(MartsUrl & "stores.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
-				    Typed = Table.TransformColumnTypes(Blanks, {{"Store", Int64.Type}, {"Type", type text}, {"Size", Int64.Type}, {"Sales52w", type number}, {"SalesPerSqFt", type number}, {"RankPerSqFt", Int64.Type}, {"TypeMedianPerSqFt", type number}, {"VsTypeMedian", type number}, {"SalesYTD2012", type number}, {"SalesYTD2011", type number}, {"YoYGrowth", type number}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Store", Int64.Type}, {"Type", type text}, {"Size", Int64.Type}, {"Sales52w", type number}, {"SalesPerSqFt", type number}, {"RankPerSqFt", Int64.Type}, {"TypeMedianPerSqFt", type number}, {"VsTypeMedian", type number}, {"SalesYTD2012", type number}, {"SalesYTD2011", type number}, {"YoYGrowth", type number}}, "en-US"),
+				    Add0 = Table.AddColumn(Typed, "Store Label", each "Store " & Text.From([Store]), type text),
+				    Add1 = Table.AddColumn(Add0, "Status", each if [YoYGrowth] < 0 and [VsTypeMedian] < 0 then "Needs attention" else if [YoYGrowth] < 0 then "Declining" else "Growing", type text)
 				in
-				    Typed
+				    Add1
