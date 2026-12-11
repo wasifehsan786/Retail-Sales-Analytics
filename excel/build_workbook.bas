@@ -1,7 +1,8 @@
 Attribute VB_Name = "BuildWorkbook"
-' Builds excel/Retail_Store_Manager.xlsx: Power Query connections to the CSV marts on GitHub,
+' Builds excel/Retail_Store_Workbook.xlsx: Power Query connections to the CSV marts on GitHub,
 ' a one-page store report driven by a store picker, a PivotTable with slicers, and charts.
 ' Run once in a blank workbook (Alt+F11, Insert > Module, paste, F5), then save as .xlsx.
+' Number formats use \$ so the dollar sign survives any Windows region setting.
 Option Explicit
 
 Const BASE As String = "https://raw.githubusercontent.com/wasifehsan786/Retail-Sales-Analytics/main/data/marts/"
@@ -17,12 +18,13 @@ Private Function MQuery(file As String, types As String, Optional keep As String
     Dim m As String
     m = "let" & vbCrLf & _
         "    Source = Csv.Document(Web.Contents(""" & BASE & file & """), [Delimiter = "","", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])," & vbCrLf & _
-        "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true])," & vbCrLf
+        "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true])," & vbCrLf & _
+        "    Blanks = Table.ReplaceValue(Headers, """", null, Replacer.ReplaceValue, Table.ColumnNames(Headers))," & vbCrLf
     If keep <> "" Then
-        m = m & "    Kept = Table.SelectColumns(Headers, {" & keep & "})," & vbCrLf & _
+        m = m & "    Kept = Table.SelectColumns(Blanks, {" & keep & "})," & vbCrLf & _
             "    Typed = Table.TransformColumnTypes(Kept, {" & types & "}, ""en-US"")" & vbCrLf
     Else
-        m = m & "    Typed = Table.TransformColumnTypes(Headers, {" & types & "}, ""en-US"")" & vbCrLf
+        m = m & "    Typed = Table.TransformColumnTypes(Blanks, {" & types & "}, ""en-US"")" & vbCrLf
     End If
     MQuery = m & "in" & vbCrLf & "    Typed"
 End Function
@@ -98,12 +100,12 @@ Sub Build()
         """Store"", ""Date"", ""Forecast"", ""Lo80"", ""Hi80"""), wsF)
     Set loH = LoadQuery("HolidayLift", MQuery("holiday_lift.csv", "{""Holiday"", type text}, {""Lift"", type number}, {""Stores"", Int64.Type}, {""ShareOfStoresUp"", type number}, {""Low95"", type number}, {""High95"", type number}"), wsH)
 
-    loS.ListColumns("Sales52w").DataBodyRange.NumberFormat = "$#,##0"
-    loS.ListColumns("SalesPerSqFt").DataBodyRange.NumberFormat = "$#,##0"
+    loS.ListColumns("Sales52w").DataBodyRange.NumberFormat = "\$#,##0"
+    loS.ListColumns("SalesPerSqFt").DataBodyRange.NumberFormat = "\$#,##0"
     loS.ListColumns("VsTypeMedian").DataBodyRange.NumberFormat = "+0%;-0%"
     loS.ListColumns("YoYGrowth").DataBodyRange.NumberFormat = "+0.0%;-0.0%"
     loW.ListColumns("Date").DataBodyRange.NumberFormat = "dd mmm yyyy"
-    loW.ListColumns("Sales").DataBodyRange.NumberFormat = "$#,##0"
+    loW.ListColumns("Sales").DataBodyRange.NumberFormat = "\$#,##0"
     loF.ListColumns("Date").DataBodyRange.NumberFormat = "dd mmm yyyy"
     loH.ListColumns("Lift").DataBodyRange.NumberFormat = "+0%;-0%"
 
@@ -114,8 +116,9 @@ Sub Build()
         .Cells.Interior.Color = BG
         .Columns("A").ColumnWidth = 2
         .Columns("B:M").ColumnWidth = 12.5
+        .Columns("H").ColumnWidth = 26
         Label .Range("B2"), "Store Report", 20, INK, True
-        Label .Range("B3"), "Walmart stores · last 52 weeks to 26 Oct 2012 · pick a store", 9, MUTED
+        Label .Range("B3"), "Walmart stores - last 52 weeks to 26 Oct 2012 - pick a store", 9, MUTED
         Label .Range("K2"), "Store", 9, MUTED
         .Range("L2").Value = 20
         With .Range("L2")
@@ -125,11 +128,11 @@ Sub Build()
             .Validation.Add Type:=xlValidateList, Formula1:="=INDIRECT(""Stores[Store]"")"
         End With
         wb.Names.Add Name:="SelStore", RefersTo:="='Store Report'!$L$2"
-        .Range("L3").Formula2 = "=""Type ""&XLOOKUP(SelStore,Stores[Store],Stores[Type])&"" · ""&TEXT(XLOOKUP(SelStore,Stores[Store],Stores[Size]),""#,##0"")&"" sq ft"""
+        .Range("L3").Formula2 = "=""Type ""&XLOOKUP(SelStore,Stores[Store],Stores[Type])&"" - ""&TEXT(XLOOKUP(SelStore,Stores[Store],Stores[Size]),""#,##0"")&"" sq ft"""
         .Range("L3").Font.Size = 9: .Range("L3").Font.Color = MUTED: .Range("L3").HorizontalAlignment = xlCenter
 
-        KpiTile wsR, "B5", "Sales, 52 weeks", "=XLOOKUP(SelStore,Stores[Store],Stores[Sales52w])", "$#,##0.0,,""M"""
-        KpiTile wsR, "E5", "Sales per sq ft", "=XLOOKUP(SelStore,Stores[Store],Stores[SalesPerSqFt])", "$#,##0"
+        KpiTile wsR, "B5", "Sales, 52 weeks", "=XLOOKUP(SelStore,Stores[Store],Stores[Sales52w])", "\$#,##0.0,,""M"""
+        KpiTile wsR, "E5", "Sales per sq ft", "=XLOOKUP(SelStore,Stores[Store],Stores[SalesPerSqFt])", "\$#,##0"
         KpiTile wsR, "H5", "Rank of 45 (per sq ft)", "=XLOOKUP(SelStore,Stores[Store],Stores[RankPerSqFt])", "0"
         KpiTile wsR, "K5", "Growth 2012 vs 2011", "=XLOOKUP(SelStore,Stores[Store],Stores[YoYGrowth])", "+0.0%;-0.0%"
         .Range("B5:L6").RowHeight = 24
@@ -149,6 +152,7 @@ Sub Build()
 
         Set ch = .ChartObjects.Add(.Range("B9").Left, .Range("B9").Top, .Range("B9:H9").Width, 230)
         With ch.Chart
+            .PlotVisibleOnly = False   ' the chart data sits in hidden columns
             .ChartType = xlLine
             Do While .SeriesCollection.Count > 0: .SeriesCollection(1).Delete: Loop
             With .SeriesCollection.NewSeries
@@ -161,7 +165,7 @@ Sub Build()
             .HasTitle = True: .ChartTitle.Text = "Weekly sales: Thanksgiving and pre-Christmas peaks"
             .ChartTitle.Font.Size = 11: .ChartTitle.Font.Color = INK
             .HasLegend = False
-            .Axes(xlValue).TickLabels.NumberFormat = "$#,##0.0,,""M"""
+            .Axes(xlValue).TickLabels.NumberFormat = "\$#,##0.0,,""M"""
             .Axes(xlValue).MajorGridlines.Format.Line.ForeColor.RGB = GRID
             .Axes(xlCategory).TickLabelSpacing = 13
             .ChartArea.Format.Line.Visible = msoFalse
@@ -169,6 +173,7 @@ Sub Build()
 
         Set ch = .ChartObjects.Add(.Range("I9").Left, .Range("I9").Top, .Range("I9:L9").Width, 230)
         With ch.Chart
+            .PlotVisibleOnly = False   ' the chart data sits in hidden columns
             .ChartType = xlLineMarkers
             Do While .SeriesCollection.Count > 0: .SeriesCollection(1).Delete: Loop
             With .SeriesCollection.NewSeries
@@ -186,7 +191,7 @@ Sub Build()
             .HasTitle = True: .ChartTitle.Text = "Next 8 weeks (80% range)"
             .ChartTitle.Font.Size = 11: .ChartTitle.Font.Color = INK
             .HasLegend = True: .Legend.Position = xlLegendPositionBottom
-            .Axes(xlValue).TickLabels.NumberFormat = "$#,##0.0,,""M"""
+            .Axes(xlValue).TickLabels.NumberFormat = "\$#,##0.0,,""M"""
             .Axes(xlValue).MajorGridlines.Format.Line.ForeColor.RGB = GRID
             .ChartArea.Format.Line.Visible = msoFalse
         End With
@@ -200,7 +205,7 @@ Sub Build()
         .Range("C28").Formula2 = "=XLOOKUP(SelStore&""|""&B28#,StoreDept[Store]&""|""&StoreDept[Dept],StoreDept[Sales52w])"
         .Range("D28").Formula2 = "=C28#/SUMIFS(StoreDept[Sales52w],StoreDept[Store],SelStore)"
         .Range("E28").Formula2 = "=XLOOKUP(SelStore&""|""&B28#,StoreDept[Store]&""|""&StoreDept[Dept],StoreDept[YoYGrowth])"
-        .Range("C28:C37").NumberFormat = "$#,##0"
+        .Range("C28:C37").NumberFormat = "\$#,##0"
         .Range("D28:D37").NumberFormat = "0.0%"
         .Range("E28:E37").NumberFormat = "+0.0%;-0.0%"
         With .Range("C28:C37").FormatConditions.AddDatabar
@@ -219,19 +224,19 @@ Sub Build()
         .Range("H28").Value = "Sales per sq ft"
         .Range("I28").Formula2 = "=XLOOKUP(SelStore,Stores[Store],Stores[SalesPerSqFt])"
         .Range("J28").Formula2 = "=XLOOKUP(SelStore,Stores[Store],Stores[TypeMedianPerSqFt])"
-        .Range("I28:J28").NumberFormat = "$#,##0"
+        .Range("I28:J28").NumberFormat = "\$#,##0"
         .Range("H29").Value = "Gap to type median"
         .Range("I29").Formula2 = "=XLOOKUP(SelStore,Stores[Store],Stores[VsTypeMedian])"
         .Range("I29").NumberFormat = "+0%;-0%"
         .Range("H30").Value = "Next 8 weeks forecast"
         .Range("I30").Formula2 = "=SUM(FILTER(Forecast[Forecast],Forecast[Store]=SelStore))"
-        .Range("I30").NumberFormat = "$#,##0"
+        .Range("I30").NumberFormat = "\$#,##0"
         .Range("H31").Value = "Thanksgiving week forecast"
         .Range("I31").Formula2 = "=XLOOKUP(DATE(2012,11,23),FILTER(Forecast[Date],Forecast[Store]=SelStore),FILTER(Forecast[Forecast],Forecast[Store]=SelStore))"
-        .Range("I31").NumberFormat = "$#,##0"
+        .Range("I31").NumberFormat = "\$#,##0"
         .Range("H32").Value = "Pre-Christmas week forecast"
         .Range("I32").Formula2 = "=XLOOKUP(DATE(2012,12,21),FILTER(Forecast[Date],Forecast[Store]=SelStore),FILTER(Forecast[Forecast],Forecast[Store]=SelStore))"
-        .Range("I32").NumberFormat = "$#,##0"
+        .Range("I32").NumberFormat = "\$#,##0"
         .Range("H28:H32").Font.Color = INK
         .Range("I28:I32").Font.Bold = True
 
@@ -254,7 +259,7 @@ Sub Build()
         .PivotFields("Store").Orientation = xlRowField
         .PivotFields("Year").Orientation = xlColumnField
         With .AddDataField(.PivotFields("Sales"), "Sales ", xlSum)
-            .NumberFormat = "$#,##0"
+            .NumberFormat = "\$#,##0"
         End With
         .RowAxisLayout xlTabularRow
         .TableStyle2 = "PivotStyleLight16"
