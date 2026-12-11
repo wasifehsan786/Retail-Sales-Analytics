@@ -96,4 +96,6 @@ jobs:
           Rscript r/forecast.R
       - name: Marts must match the committed copies
         if: steps.creds.outputs.ok == 'true'
-        run: git diff --stat --exit-code -- data/marts/findings.json data/marts/stores.csv data/marts/holiday_lift.csv
+        run: |
+          git --no-pager diff -- data/marts/findings.json
+          python python/check_marts.py
