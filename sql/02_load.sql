@@ -12,7 +12,10 @@ BULK INSERT stg.Train    FROM '$(DataPath)/train.csv'    WITH (FORMAT = 'CSV', F
 BULK INSERT stg.Features FROM '$(DataPath)/features.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
 BULK INSERT stg.Stores   FROM '$(DataPath)/stores.csv'   WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
 
-PRINT CONCAT('stg.Train    rows: ', (SELECT COUNT(*) FROM stg.Train));
-PRINT CONCAT('stg.Features rows: ', (SELECT COUNT(*) FROM stg.Features));
-PRINT CONCAT('stg.Stores   rows: ', (SELECT COUNT(*) FROM stg.Stores));
+DECLARE @train INT = (SELECT COUNT(*) FROM stg.Train),
+        @features INT = (SELECT COUNT(*) FROM stg.Features),
+        @stores INT = (SELECT COUNT(*) FROM stg.Stores);
+PRINT CONCAT('stg.Train    rows: ', @train);
+PRINT CONCAT('stg.Features rows: ', @features);
+PRINT CONCAT('stg.Stores   rows: ', @stores);
 GO
