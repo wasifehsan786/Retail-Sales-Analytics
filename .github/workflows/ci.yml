@@ -77,7 +77,7 @@ jobs:
           for f in train features stores; do docker cp "data/raw/$f.csv" "$cid:/data/$f.csv"; done
           docker cp sql/. "$cid:/sql/"
           docker exec -w /sql "$cid" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P CiOnly_Throwaway_1 \
-            -b -i run_all.sql -v DataPath="/data"
+            -b -I -i run_all.sql -v DataPath="/data"
       - name: Python marts, tests and reconciliation with SQL Server
         if: steps.creds.outputs.ok == 'true'
         working-directory: python
