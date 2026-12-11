@@ -2,6 +2,9 @@
      sqlcmd -S localhost -E -i sql\run_all.sql -v DataPath="D:\path\to\data\raw"
    Then: EXEC qa.usp_RunChecks; EXEC rpt.usp_RefreshFindings; EXEC rpt.usp_StoreScorecard @Store = 10; */
 :on error exit
+SET QUOTED_IDENTIFIER ON;   -- needed for persisted computed columns and the columnstore index
+SET ANSI_NULLS ON;
+GO
 :r 00_create_database.sql
 :r 01_staging.sql
 :r 02_load.sql

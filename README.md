@@ -87,7 +87,7 @@ pip install -r python/requirements.txt
 cd python && python -m retail.prepare && cd ..
 
 # 2. SQL Server warehouse (SQL Server 2019+ and sqlcmd)
-sqlcmd -S localhost -E -b -i sql/run_all.sql -v DataPath="<full path to data/raw>"
+sqlcmd -S localhost -E -b -I -i sql/run_all.sql -v DataPath="<full path to data/raw>"
 
 # 3. Python analysis and marts
 cd python && python -m retail.marts && pytest -q && cd ..
