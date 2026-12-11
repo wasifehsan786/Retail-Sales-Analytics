@@ -57,6 +57,12 @@ table Dates
 		summarizeBy: none
 		sourceColumn: Period
 
+	column Window
+		dataType: string
+		lineageTag: 46fe5464-b485-5eb1-bae5-b46372fb2fbc
+		summarizeBy: none
+		sourceColumn: Window
+
 	partition Dates = m
 		mode: import
 		source =
@@ -70,9 +76,10 @@ table Dates
 				    LY = Table.AddColumn(Filled, "DateLY", each Date.AddDays([Date], -364), type date),
 				    Y = Table.AddColumn(LY, "Year", each Date.Year([Date]), Int64.Type),
 				    M = Table.AddColumn(Y, "Month", each Date.Month([Date]), Int64.Type),
-				    MN = Table.AddColumn(M, "MonthName", each Date.ToText([Date], "MMM"), type text),
+				    MN = Table.AddColumn(M, "MonthName", each Date.ToText([Date], "MMM", "en-US"), type text),
 				    W = Table.AddColumn(MN, "Week", each Date.WeekOfYear([Date]), Int64.Type),
 				    P = Table.AddColumn(W, "Period", each if [Date] > #date(2012, 10, 26) then "Forecast" else "Actual", type text),
-				    Out = Table.TransformColumnTypes(Table.RemoveColumns(P, {"Key", "HKey"}), {{"Date", type date}, {"Holiday", type text}})
+				    Win = Table.AddColumn(P, "Window", each if [Date] > #date(2012, 10, 26) then "Next 8 weeks" else if [Date] > #date(2011, 10, 28) then "Last 52 weeks" else "Earlier", type text),
+				    Out = Table.TransformColumnTypes(Table.RemoveColumns(Win, {"Key", "HKey"}), {{"Date", type date}, {"Holiday", type text}})
 				in
 				    Out

@@ -4,162 +4,699 @@ table _Measures
 	/// Weekly sales in the current filter, returns included.
 	measure Sales = SUM ( StoreWeek[Sales] )
 		formatString: $#,0
-		displayFolder: Sales
+		displayFolder: 1 Sales
 		lineageTag: 2b4de03d-7a28-5ce6-9a66-c7844395dfd5
 
 	/// Sales of the same weeks one year (52 weeks) earlier.
 	measure 'Sales LY' = VAR LastYearWeeks = VALUES ( Dates[DateLY] ) RETURN CALCULATE ( [Sales], TREATAS ( LastYearWeeks, Dates[Date] ) )
 		formatString: $#,0
-		displayFolder: Sales
+		displayFolder: 1 Sales
 		lineageTag: df6c70f9-165c-55f3-a1f5-c3bce033218a
 
 	/// Change against the same weeks last year.
-	measure 'YoY %' = DIVIDE ( [Sales] - [Sales LY], [Sales LY] )
+	measure 'Sales YoY %' = DIVIDE ( [Sales] - [Sales LY], [Sales LY] )
 		formatString: +0.0%;-0.0%;0.0%
-		displayFolder: Sales
-		lineageTag: f3d1caa8-d029-5a85-855e-6cf46510a5e8
+		displayFolder: 1 Sales
+		lineageTag: b4741158-6218-591d-ba92-df23933cf615
 
-	/// Average sales per week in the selection.
-	measure 'Avg Weekly Sales' = AVERAGEX ( VALUES ( Dates[Date] ), [Sales] )
+	/// Sales from 6 Jan to 26 Oct 2012 (43 weeks).
+	measure 'Sales YTD' = CALCULATE ( [Sales], FILTER ( ALL ( Dates ), Dates[Year] = 2012 && Dates[Period] = "Actual" ) )
 		formatString: $#,0
-		displayFolder: Sales
+		displayFolder: 1 Sales
+		lineageTag: c03636e9-5547-52b5-b922-b02aaa5e1e8a
+
+	/// The same 43 weeks of 2011.
+	measure 'Sales YTD LY' = CALCULATE ( [Sales LY], FILTER ( ALL ( Dates ), Dates[Year] = 2012 && Dates[Period] = "Actual" ) )
+		formatString: $#,0
+		displayFolder: 1 Sales
+		lineageTag: 5fccdc03-4a75-57cb-8516-fbe8452d1d29
+
+	/// 2012 year to date against the same weeks of 2011.
+	measure 'Sales YTD YoY %' = DIVIDE ( [Sales YTD] - [Sales YTD LY], [Sales YTD LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: 2f89c043-fec5-5198-b736-408795a7eba8
+
+	/// Weeks in 2012 with actual data.
+	measure 'Weeks YTD' = CALCULATE ( COUNTROWS ( Dates ), FILTER ( ALL ( Dates ), Dates[Year] = 2012 && Dates[Period] = "Actual" ) )
+		formatString: 0
+		displayFolder: 1 Sales
+		lineageTag: 633365fc-f6a7-5fe4-a5c1-ef99654d205e
+
+	/// Average weekly sales in 2012 so far.
+	measure 'Avg Weekly Sales YTD' = DIVIDE ( [Sales YTD], [Weeks YTD] )
+		formatString: $#,0
+		displayFolder: 1 Sales
+		lineageTag: d37d45c3-ecd4-5ded-86c2-96e560ebf9ab
+
+	/// Average weekly sales in the selection.
+	measure 'Avg Weekly Sales' = AVERAGEX ( VALUES ( Dates[Date] ), [Sales] )
+		formatString: $#,0.0,,\M
+		displayFolder: 1 Sales
 		lineageTag: 5644b43c-7c0f-5de5-97c2-14c71703808e
 
+	/// Average weekly sales in $ millions.
+	measure 'Avg Weekly Sales $M' = DIVIDE ( [Avg Weekly Sales], 1e6 )
+		formatString: #,0.0
+		displayFolder: 1 Sales
+		lineageTag: ed91ff26-e59e-560c-aad6-c22d9653c17d
+
+	/// Last 52 weeks' sales in $ millions.
+	measure 'Sales 52w $M' = DIVIDE ( [Sales 52w], 1e6 )
+		formatString: \$#,0.0\M
+		displayFolder: 1 Sales
+		lineageTag: 158da04a-4763-5bf7-8507-f1e790a600d0
+
 	/// Sales in the 52 weeks to 26 Oct 2012.
-	measure 'Sales 52w' = SUM ( Stores[Sales52w] )
+	measure 'Sales 52w' = CALCULATE ( [Sales], FILTER ( ALL ( Dates ), Dates[Window] = "Last 52 weeks" ) )
 		formatString: $#,0
-		displayFolder: Stores
+		displayFolder: 1 Sales
 		lineageTag: a155a16d-e058-5ea3-ab34-eade7d961290
 
-	/// Last 52 weeks' sales per square foot of store space.
-	measure 'Sales per Sq Ft' = DIVIDE ( SUM ( Stores[Sales52w] ), SUM ( Stores[Size] ) )
+	/// Sales in the 52 weeks before that.
+	measure 'Sales Prior 52w' = CALCULATE ( [Sales], FILTER ( ALL ( Dates ), Dates[Date] > DATE ( 2010, 10, 29 ) && Dates[Date] <= DATE ( 2011, 10, 28 ) ) )
 		formatString: $#,0
-		displayFolder: Stores
-		lineageTag: 3ef9804e-a67c-5e9b-a9b7-b20b6ac986a8
+		displayFolder: 1 Sales
+		lineageTag: eeec2418-db05-5cc5-b008-7acf8c9d00a8
 
-	/// Stores whose Jan-Oct 2012 sales were below the same weeks of 2011.
-	measure 'Stores Shrinking' = COUNTROWS ( FILTER ( Stores, Stores[YoYGrowth] < 0 ) )
+	/// Jan-Oct 2012 sales minus the same weeks of 2011.
+	measure 'Sales Change vs 2011' = SUM ( StoreDept[SalesYTD2012] ) - SUM ( StoreDept[SalesYTD2011] )
+		formatString: $#,0
+		displayFolder: 1 Sales
+		lineageTag: c193ead3-f2b8-5dc7-b865-f6bc599c534e
+
+	/// What the filters currently show.
+	measure Selection = VAR Stores_ = COUNTROWS ( VALUES ( Stores[Store] ) ) RETURN IF ( Stores_ = 1, "Store " & SELECTEDVALUE ( Stores[Store] ), IF ( ISFILTERED ( Stores[Type] ) && HASONEVALUE ( Stores[Type] ), "Type " & SELECTEDVALUE ( Stores[Type] ) & " stores (" & Stores_ & ")", IF ( Stores_ = 45, "all 45 stores", Stores_ & " stores" ) ) )
+		displayFolder: 9 Labels
+		lineageTag: f02bbf84-cd8a-5133-bfb7-4e7783029f5c
+
+	/// Stores in the selection.
+	measure 'Store Count' = COUNTROWS ( Stores )
 		formatString: 0
-		displayFolder: Stores
-		lineageTag: 7a258fae-5d44-59fe-a99d-2a0230b5fadf
+		displayFolder: 2 Stores
+		lineageTag: 79c7a299-05d2-5144-8072-21696d11a1ab
 
 	/// Selling space in square feet.
 	measure 'Store Size' = SUM ( Stores[Size] )
 		formatString: #,0
-		displayFolder: Stores
+		displayFolder: 2 Stores
 		lineageTag: 96e7276d-fd6e-5776-86df-91c9a12a84a6
 
-	/// Stores in the selection.
-	measure 'Store Count' = DISTINCTCOUNT ( Stores[Store] )
-		formatString: 0
-		displayFolder: Stores
-		lineageTag: 79c7a299-05d2-5144-8072-21696d11a1ab
+	/// Last 52 weeks' sales per square foot.
+	measure 'Sales per Sq Ft' = DIVIDE ( [Sales 52w], [Store Size] )
+		formatString: $#,0
+		displayFolder: 2 Stores
+		lineageTag: 3ef9804e-a67c-5e9b-a9b7-b20b6ac986a8
+
+	/// The 52 weeks before, per square foot.
+	measure 'Sales per Sq Ft Prior' = DIVIDE ( [Sales Prior 52w], [Store Size] )
+		formatString: $#,0
+		displayFolder: 2 Stores
+		lineageTag: e392f74c-1783-59cc-b30c-73d07b4c459f
+
+	/// Against the previous 52 weeks.
+	measure 'Sales per Sq Ft YoY %' = DIVIDE ( [Sales per Sq Ft], [Sales per Sq Ft Prior] ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Stores
+		lineageTag: fa87cf18-9160-50d3-8d01-360c7b60fe4c
+
+	/// Median store in the selection.
+	measure 'Median Sales per Sq Ft' = MEDIANX ( Stores, [Sales per Sq Ft] )
+		formatString: $#,0
+		displayFolder: 2 Stores
+		lineageTag: 07690ecf-0fec-5ceb-9ba0-3be49dec67c0
+
+	/// Sales per sq ft against the median store of the same type.
+	measure 'Vs Type Median' = DIVIDE ( [Sales per Sq Ft], AVERAGE ( Stores[TypeMedianPerSqFt] ) ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: 2 Stores
+		lineageTag: 4c98e617-2664-57f3-86f5-26fcb2b5a1f5
 
 	/// Jan-Oct 2012 against the same weeks of 2011.
 	measure 'Store YoY' = DIVIDE ( SUM ( Stores[SalesYTD2012] ), SUM ( Stores[SalesYTD2011] ) ) - 1
 		formatString: +0.0%;-0.0%;0.0%
-		displayFolder: Stores
+		displayFolder: 2 Stores
 		lineageTag: 9d54cf1c-f306-52a7-8a55-6c5cb3ba61a2
+
+	/// Stores selling less than in 2011.
+	measure 'Stores Behind' = COUNTROWS ( FILTER ( Stores, Stores[YoYGrowth] < 0 ) )
+		formatString: 0
+		displayFolder: 2 Stores
+		lineageTag: f15b89c2-ea7d-5cab-b2bf-31d3160f4f8b
+
+	/// Stores selling more than in 2011.
+	measure 'Stores Growing' = COUNTROWS ( FILTER ( Stores, Stores[YoYGrowth] >= 0 ) )
+		formatString: 0
+		displayFolder: 2 Stores
+		lineageTag: 7975b2a4-cb50-57cf-bcd4-51497bda140e
+
+	/// Behind 2011 and below the median sales per sq ft of their type.
+	measure 'Stores Needing Attention' = COUNTROWS ( FILTER ( Stores, Stores[Status] = "Needs attention" ) ) + 0
+		formatString: 0
+		displayFolder: 2 Stores
+		lineageTag: f83684f2-34a7-5173-8572-3c5678978778
+
+	/// Rank by sales per sq ft within the selection.
+	measure 'Rank per Sq Ft' = IF ( HASONEVALUE ( Stores[Store] ), RANKX ( ALLSELECTED ( Stores ), [Sales per Sq Ft] ) )
+		formatString: 0
+		displayFolder: 2 Stores
+		lineageTag: 49630478-0aa8-5727-913a-fff3f1fd0136
+
+	/// Store type.
+	measure 'Store Type' = SELECTEDVALUE ( Stores[Type] )
+		displayFolder: 2 Stores
+		lineageTag: fb911844-38f6-5623-b246-eecab6902a81
+
+	/// Store status.
+	measure 'Status Label' = VAR s = SELECTEDVALUE ( Stores[Status] ) RETURN IF ( NOT ISBLANK ( s ), "● " & s )
+		displayFolder: 2 Stores
+		lineageTag: da51cf6d-bb85-57fb-a823-2119079b7a32
+
+	/// Status colour.
+	measure 'Status Colour' = SWITCH ( SELECTEDVALUE ( Stores[Status] ), "Needs attention", "#C8463D", "Declining", "#D9822B", "#2E8B57" )
+		displayFolder: 8 Colours
+		lineageTag: eac8c499-3031-5d8b-8817-15a2de4f5279
+
+	/// Year-to-date change.
+	measure 'KPI YTD Delta' = VAR d = [Sales YTD YoY %] RETURN IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs 2011" )
+		displayFolder: 7 KPI text
+		lineageTag: 400ca26f-c348-56f4-8423-b9b519e34696
+
+	measure 'KPI YTD Colour' = VAR d = [Sales YTD YoY %] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: 72f65da4-cfc9-5723-a782-874c5a537cff
+
+	measure 'KPI Sq Ft Delta' = VAR d = [Sales per Sq Ft YoY %] RETURN IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs prior 52 wks" )
+		displayFolder: 7 KPI text
+		lineageTag: 55bb5e9c-9900-51c2-a350-8cc8032c0877
+
+	measure 'KPI Sq Ft Colour' = VAR d = [Sales per Sq Ft YoY %] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: cc7c3b5f-65fc-5f2b-9d2b-04823b8ab553
+
+	/// Store with the highest sales in the last 52 weeks.
+	measure 'KPI Top Store' = VAR t = TOPN ( 1, VALUES ( Stores[Store] ), [Sales 52w], DESC ) RETURN "Store " & MAXX ( t, Stores[Store] )
+		displayFolder: 7 KPI text
+		lineageTag: 9400bb57-0230-5f9a-ba4d-0a51c1649b7e
+
+	measure 'KPI Top Store Detail' = VAR t = TOPN ( 1, VALUES ( Stores[Store] ), [Sales 52w], DESC ) RETURN FORMAT ( MAXX ( t, [Sales 52w] ) / 1e6, "$0.0" ) & "M in 52 wks"
+		displayFolder: 7 KPI text
+		lineageTag: 83d79c03-a475-5813-86be-a3ebb12548d7
+
+	/// Stores behind 2011.
+	measure 'KPI Behind' = [Stores Behind] & " of " & [Store Count]
+		displayFolder: 7 KPI text
+		lineageTag: cd82c605-707f-5c1b-9c83-985e36c43425
+
+	measure 'KPI Behind Detail' = VAR t = TOPN ( 1, Stores, Stores[YoYGrowth], ASC ) RETURN IF ( MINX ( t, Stores[YoYGrowth] ) < 0, "Worst: Store " & MAXX ( t, Stores[Store] ) & " " & FORMAT ( MINX ( t, Stores[YoYGrowth] ), "0.0%" ), "None behind" )
+		displayFolder: 7 KPI text
+		lineageTag: 45f76395-0bb7-50bd-bbd7-57cf65c06ed8
+
+	measure 'KPI Best Sq Ft' = VAR t = TOPN ( 1, VALUES ( Stores[Store] ), [Sales per Sq Ft], DESC ) RETURN "Store " & MAXX ( t, Stores[Store] )
+		displayFolder: 7 KPI text
+		lineageTag: f63edaa2-6fb8-5895-bcb4-70edc17297eb
+
+	measure 'KPI Best Sq Ft Detail' = VAR t = TOPN ( 1, VALUES ( Stores[Store] ), [Sales per Sq Ft], DESC ) RETURN FORMAT ( MAXX ( t, [Sales per Sq Ft] ), "$#,0" ) & " per sq ft"
+		displayFolder: 7 KPI text
+		lineageTag: e9a3d11f-9bac-535e-9c32-de121e270302
+
+	measure 'KPI Low Sq Ft' = VAR t = TOPN ( 1, VALUES ( Stores[Store] ), [Sales per Sq Ft], ASC ) RETURN "Store " & MAXX ( t, Stores[Store] )
+		displayFolder: 7 KPI text
+		lineageTag: d7f40485-01a9-5753-b6ba-da11c4bdd196
+
+	measure 'KPI Low Sq Ft Detail' = VAR t = TOPN ( 1, VALUES ( Stores[Store] ), [Sales per Sq Ft], ASC ) RETURN FORMAT ( MAXX ( t, [Sales per Sq Ft] ), "$#,0" ) & " per sq ft"
+		displayFolder: 7 KPI text
+		lineageTag: 77702e1b-2446-55bd-8b85-e1d063d6541f
+
+	/// Stores growing / behind 2011.
+	measure 'KPI Growing' = [Stores Growing] & " / " & [Stores Behind]
+		displayFolder: 7 KPI text
+		lineageTag: c4e4a041-5a40-5424-9ff5-900ce8ce27c2
+
+	measure 'KPI Spread' = VAR hi = MAXX ( Stores, [Sales per Sq Ft] ) VAR lo = MINX ( Stores, [Sales per Sq Ft] ) RETURN "Best is " & FORMAT ( DIVIDE ( hi, lo ), "0.0" ) & "× the lowest"
+		displayFolder: 7 KPI text
+		lineageTag: d4f893c7-633d-520d-bc25-cf2f42c0d02b
+
+	measure 'KPI Attention Detail' = "Behind 2011 & below type"
+		displayFolder: 7 KPI text
+		lineageTag: d9c8fe8b-4180-5839-a26c-30bea04abace
+
+	measure 'KPI Median Detail' = "Median store, last 52 wks"
+		displayFolder: 7 KPI text
+		lineageTag: 028a258e-e39f-5fcf-9835-0263a5c23fcc
+
+	measure 'KPI Count Detail' = "Feb 2010 – Oct 2012"
+		displayFolder: 7 KPI text
+		lineageTag: 6a7e8bf8-ce18-5c2d-8e6e-564b72caf6ca
+
+	measure 'KPI Growing Detail' = "Growing / behind 2011"
+		displayFolder: 7 KPI text
+		lineageTag: 710b203b-e24c-57c3-8e37-afd45c0c47d4
 
 	/// Department sales, last 52 weeks.
 	measure 'Dept Sales 52w' = SUM ( StoreDept[Sales52w] )
 		formatString: $#,0
-		displayFolder: Departments
+		displayFolder: 3 Departments
 		lineageTag: 9f1b9ddc-b135-5035-bb1a-305e98c3289c
 
-	/// Share of the selection's sales.
-	measure 'Dept Share' = DIVIDE ( [Dept Sales 52w], CALCULATE ( [Dept Sales 52w], ALL ( Depts ) ) )
+	/// Share of sales.
+	measure 'Dept Share' = DIVIDE ( [Dept Sales 52w], CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )
 		formatString: 0.0%
-		displayFolder: Departments
+		displayFolder: 3 Departments
 		lineageTag: b1cf13c3-327e-5bb2-b58d-9a360953bdf8
 
-	/// Department growth, Jan-Oct 2012 vs 2011 (departments with at least $5M last year).
-	measure 'Dept YoY' = VAR LastYear = SUM ( StoreDept[SalesYTD2011] ) RETURN IF ( LastYear >= 5000000, DIVIDE ( SUM ( StoreDept[SalesYTD2012] ), LastYear ) - 1 )
-		formatString: +0.0%;-0.0%;0.0%
-		displayFolder: Departments
-		lineageTag: 917f3cdf-5651-5af8-a907-612ba53bc29e
+	/// Sales of the ten biggest departments in the selection.
+	measure 'Dept Top 10 Sales' = VAR r = RANKX ( ALLSELECTED ( Depts ), [Dept Sales 52w] ) RETURN IF ( r <= 10, [Dept Sales 52w] )
+		formatString: $#,0
+		displayFolder: 3 Departments
+		lineageTag: 81116ce7-2f6b-53c2-a17c-96e2194bf925
 
-	/// Average store lift against nearby normal weeks.
+	/// Share of sales made by the ten biggest departments.
+	measure 'Dept Top 10 Share' = VAR t = TOPN ( 10, ALLSELECTED ( Depts ), [Dept Sales 52w], DESC ) RETURN DIVIDE ( SUMX ( t, [Dept Sales 52w] ), CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )
+		formatString: 0%
+		displayFolder: 3 Departments
+		lineageTag: d65eb3eb-9d6d-5e73-9b46-8442e308138a
+
+	/// The five departments that gained most and the five that lost most against 2011 (Jan-Oct).
+	measure 'Dept Movers' = VAR ch = [Sales Change vs 2011] VAR t = FILTER ( ALLSELECTED ( Depts ), NOT ISBLANK ( [Sales Change vs 2011] ) ) VAR up = RANKX ( t, [Sales Change vs 2011], , DESC ) VAR down = RANKX ( t, [Sales Change vs 2011], , ASC ) RETURN IF ( NOT ISBLANK ( ch ) && ( up <= 5 || down <= 5 ), ch )
+		formatString: $#,0
+		displayFolder: 3 Departments
+		lineageTag: e9db4c7c-fe8c-5cfc-b7e7-7be25ae55e3d
+
+	measure 'Dept Movers Colour' = VAR d = [Sales Change vs 2011] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: 91472393-d7ab-5171-a93f-eb543063fd30
+
+	/// Average weekly department sales.
+	measure 'Dept Weekly Avg' = AVERAGEX ( VALUES ( Dates[Date] ), CALCULATE ( SUM ( DeptWeek[Sales] ) ) )
+		formatString: $#,0
+		displayFolder: 3 Departments
+		lineageTag: 9ddacc44-4462-5df3-bb45-e065548a759a
+
+	/// Average week in the month against the department's average week (eight biggest departments, Feb 2010 - Oct 2012).
+	measure 'Seasonal Index' = VAR r = RANKX ( ALL ( Depts ), CALCULATE ( SUM ( DeptWeek[Sales] ), ALL ( Dates ) ) ) VAR base = CALCULATE ( [Dept Weekly Avg], ALL ( Dates ) ) RETURN IF ( r <= 8, DIVIDE ( [Dept Weekly Avg], base ) - 1 )
+		formatString: +0%;-0%;0%
+		displayFolder: 3 Departments
+		lineageTag: 4ff3c177-61d3-5f75-806b-2f2e01376949
+
+	/// Average store's sales in the holiday week against nearby normal weeks.
 	measure 'Holiday Lift' = AVERAGE ( HolidayLift[Lift] )
 		formatString: +0%;-0%;0%
-		displayFolder: Holidays
+		displayFolder: 4 Holidays
 		lineageTag: 4e1f2725-4e40-5a59-95a0-a4335bd50341
 
-	/// Department lift in the holiday week.
+	/// Lower end of the 95% interval.
+	measure 'Lift Low 95' = AVERAGE ( HolidayLift[Low95] )
+		formatString: +0%;-0%;0%
+		displayFolder: 4 Holidays
+		lineageTag: 4c7a8afa-60d3-58b5-8ee4-b9569a3fe959
+
+	/// Upper end of the 95% interval.
+	measure 'Lift High 95' = AVERAGE ( HolidayLift[High95] )
+		formatString: +0%;-0%;0%
+		displayFolder: 4 Holidays
+		lineageTag: c2e99491-782b-5a50-a7f4-c91289bc2d1a
+
+	/// Share of stores that sold more than normal.
+	measure 'Stores Up Share' = AVERAGE ( HolidayLift[ShareOfStoresUp] )
+		formatString: 0%
+		displayFolder: 4 Holidays
+		lineageTag: 2db342b5-197e-581e-9093-07ca10ef6e1c
+
+	measure 'Holiday Lift Colour' = VAR d = [Holiday Lift] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: 76608c73-24ba-5d37-b86d-c01e2a457752
+
+	/// Week before Christmas.
+	measure 'Lift Pre-Christmas' = CALCULATE ( [Holiday Lift], HolidayLift[Holiday] = "Pre-Christmas" )
+		formatString: +0%;-0%;0%
+		displayFolder: 4 Holidays
+		lineageTag: 015a35e1-21e0-5c2b-a1e6-ec8756bbf9e6
+
+	/// Thanksgiving week.
+	measure 'Lift Thanksgiving' = CALCULATE ( [Holiday Lift], HolidayLift[Holiday] = "Thanksgiving" )
+		formatString: +0%;-0%;0%
+		displayFolder: 4 Holidays
+		lineageTag: 69b59ebc-6853-5d52-86d2-1b5eb7ac7e9e
+
+	/// The week Kaggle flags as Christmas (the week after).
+	measure 'Lift Christmas Flagged' = CALCULATE ( [Holiday Lift], HolidayLift[Holiday] = "Christmas (flagged)" )
+		formatString: +0%;-0%;0%
+		displayFolder: 4 Holidays
+		lineageTag: a26a6af9-4c9f-54e5-9c71-0292f3fd3805
+
+	measure 'KPI Pre-Christmas Detail' = CALCULATE ( "95% CI " & FORMAT ( [Lift Low 95], "0%" ) & " to " & FORMAT ( [Lift High 95], "0%" ), HolidayLift[Holiday] = "Pre-Christmas" )
+		displayFolder: 7 KPI text
+		lineageTag: 9a171c26-7637-5434-801e-936f46fc8eca
+
+	measure 'KPI Thanksgiving Detail' = CALCULATE ( "95% CI " & FORMAT ( [Lift Low 95], "0%" ) & " to " & FORMAT ( [Lift High 95], "0%" ), HolidayLift[Holiday] = "Thanksgiving" )
+		displayFolder: 7 KPI text
+		lineageTag: d11964ed-4b49-51b2-ae85-8e18742dfe5c
+
+	measure 'KPI Stores Up' = CALCULATE ( [Stores Up Share], HolidayLift[Holiday] = "Pre-Christmas" )
+		formatString: 0%
+		displayFolder: 7 KPI text
+		lineageTag: 8732ca71-5839-5bc8-a0c4-e41fb2eaba53
+
+	measure 'KPI Stores Up Detail' = "of stores beat a normal week"
+		displayFolder: 7 KPI text
+		lineageTag: 14c67ca8-de20-599b-9f79-39b88c67774a
+
+	measure 'KPI Flagged Detail' = "the week after Christmas"
+		displayFolder: 7 KPI text
+		lineageTag: 71858291-9fdf-52ed-b0c2-e5ee1c1fc7e9
+
+	/// Extra chain-wide sales in the holiday week against a normal week, average of 2010 and 2011.
+	measure 'Holiday Uplift per Year' = ( SUM ( HolidayDept[HolidaySales] ) - SUM ( HolidayDept[BaselineSales] ) ) / 2
+		formatString: $#,0
+		displayFolder: 4 Holidays
+		lineageTag: 4e723fe8-1e8f-5a90-83d9-46acbf0190d1
+
+	/// The ten departments with the most extra holiday demand.
+	measure 'Extra Stock Top 10' = VAR r = RANKX ( ALLSELECTED ( Depts ), [Holiday Uplift per Year] ) RETURN IF ( r <= 10 && [Holiday Uplift per Year] > 0, [Holiday Uplift per Year] )
+		formatString: $#,0
+		displayFolder: 4 Holidays
+		lineageTag: be989347-d20d-53ac-9e24-fd008cc9a570
+
+	/// Department sales in the holiday week against a normal week.
 	measure 'Dept Holiday Lift' = DIVIDE ( SUM ( HolidayDept[HolidaySales] ), SUM ( HolidayDept[BaselineSales] ) ) - 1
 		formatString: +0%;-0%;0%
-		displayFolder: Holidays
+		displayFolder: 4 Holidays
 		lineageTag: 0b4919b9-49f0-5a28-8bca-50c54983b9b9
 
-	/// Markdown spend (from 11 Nov 2011).
+	measure 'Holiday Choice' = IF ( HASONEVALUE ( HolidayDept[Holiday] ), SELECTEDVALUE ( HolidayDept[Holiday] ), "both peaks" )
+		displayFolder: 9 Labels
+		lineageTag: 7573c0a7-e1fc-58ce-9d2b-de3a0eb7cf48
+
+	/// Markdown spend (recorded from 11 Nov 2011).
 	measure Markdown = SUM ( StoreWeek[MarkDownTotal] )
 		formatString: $#,0
-		displayFolder: Markdowns
+		displayFolder: 5 Markdowns
 		lineageTag: a0232b27-1992-5e2f-8106-42186aeb1a64
 
 	/// Markdown spend relative to sales in the markdown period.
 	measure 'Markdown % of Sales' = DIVIDE ( [Markdown], CALCULATE ( [Sales], StoreWeek[Date] >= DATE ( 2011, 11, 11 ) ) )
 		formatString: 0.0%
-		displayFolder: Markdowns
+		displayFolder: 5 Markdowns
 		lineageTag: dacd4150-431c-535a-a521-74a5b88df52a
 
-	/// What-if: change in markdown spend.
-	measure 'Markdown Change %' = SELECTEDVALUE ( 'Markdown Change'[Markdown Change], 0 )
+	/// What-if: change in markdown spend (+100% until a value is picked).
+	measure 'Markdown Change %' = SELECTEDVALUE ( 'Markdown Change'[Markdown Change], 1 )
 		formatString: +0%;-0%;0%
-		displayFolder: Markdowns
+		displayFolder: 5 Markdowns
 		lineageTag: 760a400d-787d-5ca4-b270-c184ed9bfac5
 
-	/// Average store-week sales change from the markdown model (log-log, elasticity 0.0085; its interval includes zero).
+	/// Average store-week sales change from the fixed-effects markdown model (elasticity 0.0085; 95% interval -0.003 to 0.020).
 	measure 'Projected Sales Change' = VAR Elasticity = 0.0085 VAR Change = [Markdown Change %] RETURN AVERAGEX ( FILTER ( StoreWeek, StoreWeek[Date] >= DATE ( 2011, 11, 11 ) ), Elasticity * ( LN ( 1 + StoreWeek[MarkDownTotal] * ( 1 + Change ) / 1000 ) - LN ( 1 + StoreWeek[MarkDownTotal] / 1000 ) ) )
 		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: Markdowns
+		displayFolder: 5 Markdowns
 		lineageTag: b871ea84-7f75-52eb-b8ac-e82eb0ad6928
+
+	/// Modelled sales change if markdown spend doubled.
+	measure 'Doubling Markdown Effect' = AVERAGEX ( FILTER ( StoreWeek, StoreWeek[Date] >= DATE ( 2011, 11, 11 ) ), 0.0085 * ( LN ( 1 + StoreWeek[MarkDownTotal] * 2 / 1000 ) - LN ( 1 + StoreWeek[MarkDownTotal] / 1000 ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Markdowns
+		lineageTag: 84d8b776-418d-5339-9e72-e142ae4d3cd0
+
+	measure 'KPI What-if Detail' = "if markdowns change " & FORMAT ( [Markdown Change %], "+0%;-0%;0%" )
+		displayFolder: 7 KPI text
+		lineageTag: 33901ddd-48e5-5d7d-9d17-b86593a9836e
+
+	measure 'KPI Markdown Detail' = "of sales, Nov 2011 – Oct 2012"
+		displayFolder: 7 KPI text
+		lineageTag: 0a054fe2-494d-5c98-b183-3830ff6247d6
+
+	/// Correlation across stores between markdown share and 2012 growth.
+	measure 'Markdown Growth Correlation' = VAR T = ADDCOLUMNS ( Stores, "@x", [Markdown % of Sales], "@y", Stores[YoYGrowth] ) VAR mx = AVERAGEX ( T, [@x] ) VAR my = AVERAGEX ( T, [@y] ) RETURN DIVIDE ( SUMX ( T, ( [@x] - mx ) * ( [@y] - my ) ), SQRT ( SUMX ( T, ( [@x] - mx ) ^ 2 ) ) * SQRT ( SUMX ( T, ( [@y] - my ) ^ 2 ) ) )
+		formatString: 0.00
+		displayFolder: 5 Markdowns
+		lineageTag: 45c16150-b4b6-51d0-92d1-1ccdc125503e
 
 	/// Next 8 weeks, STL + ETS per store.
 	measure Forecast = SUM ( StoreForecast[Forecast] )
 		formatString: $#,0
-		displayFolder: Forecast
+		displayFolder: 6 Forecast
 		lineageTag: 1e65da3c-b210-5043-a091-9f12930c9854
 
-	/// Lower end of the 80% range.
-	measure 'Forecast Low 80' = SUM ( StoreForecast[Lo80] )
+	/// 80% range, one store at a time.
+	measure 'Forecast Low 80' = IF ( HASONEVALUE ( Stores[Store] ), SUM ( StoreForecast[Lo80] ) )
 		formatString: $#,0
-		displayFolder: Forecast
+		displayFolder: 6 Forecast
 		lineageTag: 6a405877-dc76-57d0-81b7-614908d41ee4
 
-	/// Upper end of the 80% range.
-	measure 'Forecast High 80' = SUM ( StoreForecast[Hi80] )
+	/// 80% range, one store at a time.
+	measure 'Forecast High 80' = IF ( HASONEVALUE ( Stores[Store] ), SUM ( StoreForecast[Hi80] ) )
 		formatString: $#,0
-		displayFolder: Forecast
+		displayFolder: 6 Forecast
 		lineageTag: d65b69a1-4d76-5269-96e0-5e4183769dab
 
+	/// 95% range, one store at a time.
+	measure 'Forecast Low 95' = IF ( HASONEVALUE ( Stores[Store] ), SUM ( StoreForecast[Lo95] ) )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: be5b38a0-ee72-54f9-995a-5d126fe197a8
+
+	/// 95% range, one store at a time.
+	measure 'Forecast High 95' = IF ( HASONEVALUE ( Stores[Store] ), SUM ( StoreForecast[Hi95] ) )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 675286bd-accc-5a92-8508-c63f3ca2a743
+
+	/// Actual weekly sales.
+	measure 'Actual Sales' = CALCULATE ( [Sales], Dates[Period] = "Actual" )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 6ea14d4b-6e2c-55b7-8304-cba59d413819
+
+	/// Sales in the same 8 weeks of 2011.
+	measure 'Forecast LY' = CALCULATE ( [Sales LY], FILTER ( ALL ( Dates ), Dates[Period] = "Forecast" ) )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 38a1a2b5-f429-57ea-8c7b-f3321849e0ed
+
+	/// Next 8 weeks against the same weeks of 2011.
+	measure 'Forecast vs LY %' = DIVIDE ( [Forecast], [Forecast LY] ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6 Forecast
+		lineageTag: 4be5adca-2b7e-517f-9b79-14f45578277b
+
 	/// Actual sales in the test weeks.
-	measure 'Backtest Actual' = SUM ( Backtest[Actual] )
+	measure 'BT Actual' = SUM ( Backtest[Actual] )
 		formatString: $#,0
-		displayFolder: Forecast
-		lineageTag: b582ba9a-7071-53c9-aa27-4f9de2cef2c4
+		displayFolder: 6 Forecast
+		lineageTag: 0f62fbfc-4501-51e0-ac80-77bc87c6d218
 
-	/// Forecast for the test weeks.
-	measure 'Backtest Forecast' = SUM ( Backtest[Forecast] )
+	/// Forecast made before the test weeks.
+	measure 'BT Forecast' = SUM ( Backtest[Forecast] )
 		formatString: $#,0
-		displayFolder: Forecast
-		lineageTag: 069688e7-d1fe-5ce6-817b-42f139aa3198
+		displayFolder: 6 Forecast
+		lineageTag: 03db3d16-e370-5d89-b116-3dba08b0c991
 
-	/// Absolute error as a share of actual sales.
-	measure 'Backtest Error %' = DIVIDE ( SUMX ( Backtest, ABS ( Backtest[Actual] - Backtest[Forecast] ) ), [Backtest Actual] )
+	/// Mean absolute error per store-week.
+	measure MAE = AVERAGEX ( Backtest, ABS ( Backtest[Actual] - Backtest[Forecast] ) )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 876da488-f6c9-51c2-8529-7fd2c80df9ac
+
+	/// Root mean squared error per store-week; punishes big misses.
+	measure RMSE = SQRT ( AVERAGEX ( Backtest, ( Backtest[Actual] - Backtest[Forecast] ) ^ 2 ) )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: c678f97d-369c-5f08-9d11-16ed72b23eed
+
+	/// Total absolute error as a share of actual sales.
+	measure WAPE = DIVIDE ( SUMX ( Backtest, ABS ( Backtest[Actual] - Backtest[Forecast] ) ), [BT Actual] )
 		formatString: 0.0%
-		displayFolder: Forecast
-		lineageTag: 2306fb09-20ce-544c-8175-105872d82595
+		displayFolder: 6 Forecast
+		lineageTag: a5ca9b58-5e17-5c40-90d9-1a8cedae063e
 
-	/// WMAE relative to 'same week last year'; negative is better.
-	measure 'Error vs Seasonal Naive' = AVERAGE ( Accuracy[VsSeasonalNaive] )
+	/// Average absolute % error per store-week (store sales are never near zero).
+	measure MAPE = AVERAGEX ( Backtest, DIVIDE ( ABS ( Backtest[Actual] - Backtest[Forecast] ), Backtest[Actual] ) )
+		formatString: 0.0%
+		displayFolder: 6 Forecast
+		lineageTag: 0639076b-2a6c-56cb-8e98-7a3aaac16e27
+
+	/// Positive = forecasts too high.
+	measure Bias = DIVIDE ( [BT Forecast] - [BT Actual], [BT Actual] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6 Forecast
+		lineageTag: a79085d1-5698-55c1-8809-b18de3672ba8
+
+	/// WAPE of the chosen method (STL + ETS).
+	measure 'Model WAPE' = CALCULATE ( [WAPE], Backtest[Method] = "stl_ets" )
+		formatString: 0.0%
+		displayFolder: 6 Forecast
+		lineageTag: 0c967ad2-193b-5d41-b894-b974805aaca2
+
+	/// MAE of the chosen method.
+	measure 'Model MAE' = CALCULATE ( [MAE], Backtest[Method] = "stl_ets" )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: ffbd9e2e-3693-5533-b798-7644cfa5d312
+
+	/// RMSE of the chosen method.
+	measure 'Model RMSE' = CALCULATE ( [RMSE], Backtest[Method] = "stl_ets" )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 646193fc-11ee-513a-9ea2-5252eaaa3dab
+
+	/// MAPE of the chosen method.
+	measure 'Model MAPE' = CALCULATE ( [MAPE], Backtest[Method] = "stl_ets" )
+		formatString: 0.0%
+		displayFolder: 6 Forecast
+		lineageTag: c3c245e3-083d-522d-abd8-ad5a2f9fb1f8
+
+	/// Bias of the chosen method.
+	measure 'Model Bias' = CALCULATE ( [Bias], Backtest[Method] = "stl_ets" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6 Forecast
+		lineageTag: 3a3147c9-70f5-57e6-b759-88f44dfc82f7
+
+	/// Out-of-sample forecast, chosen method.
+	measure 'Model BT Forecast' = CALCULATE ( [BT Forecast], Backtest[Method] = "stl_ets" )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 124f0ec0-fbb7-5e97-a7f2-738513410706
+
+	/// Actual sales in the test weeks.
+	measure 'Model BT Actual' = CALCULATE ( [BT Actual], Backtest[Method] = "stl_ets" )
+		formatString: $#,0
+		displayFolder: 6 Forecast
+		lineageTag: 6b6c49c0-e738-57a3-805a-f1a7ac7f2875
+
+	/// WAPE of 'same week last year'.
+	measure 'Naive WAPE' = CALCULATE ( [WAPE], Backtest[Method] = "seasonal_naive" )
+		formatString: 0.0%
+		displayFolder: 6 Forecast
+		lineageTag: b12ac32d-8299-51c9-957d-d0f5bb7dfef6
+
+	/// Chosen method's WAPE against 'same week last year'; negative is better.
+	measure 'Model vs Naive' = DIVIDE ( [Model WAPE], [Naive WAPE] ) - 1
 		formatString: +0%;-0%;0%
-		displayFolder: Forecast
-		lineageTag: b908ad4f-3ef1-5655-8c98-d30d5880f1f9
+		displayFolder: 6 Forecast
+		lineageTag: b9e1c56a-2141-50ff-96c1-7b58b0e5b345
+
+	measure 'Method Colour' = IF ( SELECTEDVALUE ( Backtest[Method] ) = "stl_ets", "#D9822B", "#8A96A6" )
+		displayFolder: 8 Colours
+		lineageTag: 7e4a2f08-4025-5d1c-8c47-d021413654d8
+
+	measure 'KPI WAPE Detail' = VAR d = [Model vs Naive] RETURN FORMAT ( ABS ( d ), "0%" ) & IF ( d <= 0, " better", " worse" ) & " than benchmark"
+		displayFolder: 7 KPI text
+		lineageTag: 5fd61590-6da3-5281-bf8e-c9b9ecfcea25
+
+	measure 'KPI WAPE Colour' = VAR d = [Model vs Naive] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#C8463D", "#2E8B57" ) )
+		displayFolder: 8 Colours
+		lineageTag: 03bac5d1-9a2f-561f-b6d4-8dc8c61a6c17
+
+	measure 'KPI MAE Detail' = "per store-week"
+		displayFolder: 7 KPI text
+		lineageTag: 74997506-b6a1-5ffd-b2ab-a23f4443ebc0
+
+	measure 'KPI RMSE Detail' = "weights big misses"
+		displayFolder: 7 KPI text
+		lineageTag: d8e5507a-ff41-5dc8-aad1-99c9be030694
+
+	measure 'KPI MAPE Detail' = "average % miss"
+		displayFolder: 7 KPI text
+		lineageTag: 3ac44e50-6ce6-51c2-aff0-1262a17fef50
+
+	measure 'KPI Bias Detail' = IF ( [Model Bias] > 0, "forecasts run high", "forecasts run low" )
+		displayFolder: 7 KPI text
+		lineageTag: 3a456889-4d61-53e6-b4c3-1fda56fc72fd
+
+	measure 'KPI Naive Detail' = "same week last year"
+		displayFolder: 7 KPI text
+		lineageTag: 029c0a12-dabf-5d25-9507-f208295af7f6
+
+	measure 'Store Title' = IF ( HASONEVALUE ( Stores[Store] ), "Store " & SELECTEDVALUE ( Stores[Store] ), "All stores" )
+		displayFolder: 9 Labels
+		lineageTag: c35de4de-3f22-5b30-8e90-c3e8119290d6
+
+	measure 'Store Subtitle' = IF ( HASONEVALUE ( Stores[Store] ), "Type " & SELECTEDVALUE ( Stores[Type] ) & " · " & FORMAT ( [Store Size], "#,0" ) & " sq ft", "Pick a store above" )
+		displayFolder: 9 Labels
+		lineageTag: b9c0d4e3-7a60-5e40-9aa4-4b18f76121e5
+
+	/// Rank by sales per sq ft among all 45 stores.
+	measure 'Rank Overall' = IF ( HASONEVALUE ( Stores[Store] ), RANKX ( ALL ( Stores ), [Sales per Sq Ft] ) )
+		formatString: 0
+		displayFolder: 2 Stores
+		lineageTag: d2674d66-23be-5647-a86d-3921636694e7
+
+	/// Rank by sales per sq ft within the store's type.
+	measure 'Rank in Type' = IF ( HASONEVALUE ( Stores[Store] ), VAR t = SELECTEDVALUE ( Stores[Type] ) RETURN RANKX ( FILTER ( ALL ( Stores ), Stores[Type] = t ), [Sales per Sq Ft] ) )
+		formatString: 0
+		displayFolder: 2 Stores
+		lineageTag: 2eab3ea7-5fc0-5c23-804f-47da571e83ed
+
+	measure 'KPI Rank' = IF ( HASONEVALUE ( Stores[Store] ), "#" & [Rank Overall] & " of 45", "–" )
+		displayFolder: 7 KPI text
+		lineageTag: 97358825-6f26-5fc3-b5ed-9c907292b6d5
+
+	measure 'KPI Rank Detail' = IF ( HASONEVALUE ( Stores[Store] ), VAR t = SELECTEDVALUE ( Stores[Type] ) RETURN "#" & [Rank in Type] & " of " & CALCULATE ( COUNTROWS ( Stores ), ALL ( Stores ), Stores[Type] = t ) & " in Type " & t, "by sales per sq ft" )
+		displayFolder: 7 KPI text
+		lineageTag: fecc4811-b62b-5868-a31d-ed7746bec691
+
+	measure 'KPI Store YoY Delta' = VAR d = [Store YoY] RETURN IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs 2011 (Jan–Oct)" )
+		displayFolder: 7 KPI text
+		lineageTag: cf0b804e-00ec-5423-97c7-be546ffa5930
+
+	measure 'KPI Store YoY Colour' = VAR d = [Store YoY] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: 455a5b0d-1d07-5128-856c-dbfc90f7b7af
+
+	measure 'KPI Vs Median Delta' = VAR d = [Vs Type Median] RETURN IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0%" ) & " vs type median" )
+		displayFolder: 7 KPI text
+		lineageTag: 53e5d704-337b-584a-8050-4d50aae00e25
+
+	measure 'KPI Vs Median Colour' = VAR d = [Vs Type Median] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: 35808c3d-58f9-5549-8cde-517e1f352958
+
+	measure 'KPI Forecast Delta' = VAR d = [Forecast vs LY %] RETURN IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs same weeks 2011" )
+		displayFolder: 7 KPI text
+		lineageTag: d81f652f-b077-58e7-b0ce-d124f2192573
+
+	measure 'KPI Forecast Colour' = VAR d = [Forecast vs LY %] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+		displayFolder: 8 Colours
+		lineageTag: e460d7e1-8470-5d94-bdde-f0df8ab169a7
+
+	measure 'Title Trend' = "Weekly sales, last 52 weeks vs the year before · " & [Selection]
+		displayFolder: 9 Labels
+		lineageTag: f9896add-f1e0-5af9-b7a0-07c69b8d8c17
+
+	measure 'Title Forecast' = IF ( HASONEVALUE ( Stores[Store] ), "Store " & SELECTEDVALUE ( Stores[Store] ) & ": actual, tested forecast and next 8 weeks with 80% / 95% ranges", "All stores: actual, tested forecast and next 8 weeks · pick one store to see its ranges" )
+		displayFolder: 9 Labels
+		lineageTag: 1cd5f293-1167-5bd5-b93e-3b504d0a05e3
+
+	measure 'Title Store Trend' = [Store Title] & " · weekly sales, last year and next 8 weeks (80% range)"
+		displayFolder: 9 Labels
+		lineageTag: 92d8fcd8-3065-5002-8d03-559fdf55254a
+
+	measure 'Title Top Depts' = "Top 10 = " & FORMAT ( [Dept Top 10 Share], "0%" ) & " of sales"
+		displayFolder: 9 Labels
+		lineageTag: d5f82272-6a3a-59c0-8c9f-dae2f4afecef
+
+	measure 'Title Extra Stock' = "$M above a normal week · " & [Holiday Choice]
+		displayFolder: 9 Labels
+		lineageTag: 63455253-cf8b-5691-b165-eaa5969e0af3
+
+	measure 'Title Markdown' = "Markdown share vs 2012 growth by store (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & ")"
+		displayFolder: 9 Labels
+		lineageTag: 98e4222c-330b-500d-aa0c-5060f00a08df
+
+	/// Key findings, written from the numbers in the current filter.
+	measure 'Insight Overview' = VAR k = SELECTEDVALUE ( Insights[Key] ) VAR g = [Sales YTD YoY %] VAR tt = TOPN ( 1, VALUES ( Stores[Type] ), [Sales Change vs 2011], DESC ) VAR w = TOPN ( 1, Stores, Stores[YoYGrowth], ASC ) RETURN SWITCH ( k, 1, "Sales " & IF ( g >= 0, "up ", "down " ) & FORMAT ( ABS ( g ), "0.0%" ) & " on 2011 (Jan–Oct); Type " & MAXX ( tt, Stores[Type] ) & " added most (" & FORMAT ( MAXX ( tt, [Sales Change vs 2011] ) / 1e6, "$0.0" ) & "M).", 2, [Stores Behind] & " of " & [Store Count] & " stores behind 2011; Store " & MAXX ( w, Stores[Store] ) & " fell most (" & FORMAT ( MINX ( w, Stores[YoYGrowth] ), "0.0%" ) & ").", 3, "Pre-Christmas week lifts sales " & FORMAT ( [Lift Pre-Christmas], "0%" ) & ", Thanksgiving " & FORMAT ( [Lift Thanksgiving], "0%" ) & ": staff and stock for both.", 4, "Forecasts miss by " & FORMAT ( [Model WAPE], "0.0%" ) & " on unseen weeks, " & FORMAT ( ABS ( [Model vs Naive] ), "0%" ) & " less than last year's week." )
+		displayFolder: 9 Labels
+		lineageTag: 01abc3e8-64fe-5a6e-bb24-4ccda926d1ae
+
+	/// Holiday and markdown findings, written from the numbers.
+	measure 'Insight Holidays' = VAR k = SELECTEDVALUE ( Insights[Key] ) VAR px = TOPN ( 1, CALCULATETABLE ( VALUES ( Depts[Dept] ), HolidayDept[Holiday] = "Pre-Christmas" ), CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ), DESC ) VAR tg = TOPN ( 1, CALCULATETABLE ( VALUES ( Depts[Dept] ), HolidayDept[Holiday] = "Thanksgiving" ), CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ), DESC ) RETURN SWITCH ( k, 1, "Pre-Christmas: stock up Dept " & MAXX ( px, Depts[Dept] ) & " most (+" & FORMAT ( MAXX ( px, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ) ) / 1e6, "$0.0" ) & "M vs a normal week).", 2, "Thanksgiving: Dept " & MAXX ( tg, Depts[Dept] ) & " leads (+" & FORMAT ( MAXX ( tg, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ) ) / 1e6, "$0.0" ) & "M); " & FORMAT ( CALCULATE ( [Stores Up Share], HolidayLift[Holiday] = "Thanksgiving" ), "0%" ) & " of stores beat a normal week.", 3, "Doubling markdowns adds only " & FORMAT ( [Doubling Markdown Effect], "+0.0%" ) & " sales; the 95% range includes zero.", 4, "More markdown did not mean more growth (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & "): test before spending." )
+		displayFolder: 9 Labels
+		lineageTag: 1f8a9f59-7455-5ccd-9322-25c7e6c36750
 
 	/// Latest week in the data.
-	measure 'Last Week' = FORMAT ( MAX ( StoreWeek[Date] ), "d mmm yyyy" )
-		displayFolder: Labels
+	measure 'Last Week' = FORMAT ( CALCULATE ( MAX ( StoreWeek[Date] ), ALL ( StoreWeek ) ), "d mmm yyyy" )
+		displayFolder: 9 Labels
 		lineageTag: d7a8fdaf-c87e-5200-ba4d-3ee24d44151e
 
 	partition _Measures = m

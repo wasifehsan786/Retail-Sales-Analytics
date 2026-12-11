@@ -37,3 +37,7 @@ relationship ff6a3fac-6ec2-5062-9e3c-62232299d938
 relationship 20b1b6d5-32e0-5f3c-a6f2-0333881afb78
 	fromColumn: Backtest.Store
 	toColumn: Stores.Store
+
+relationship c68e43b8-093e-5433-a171-2ad4b8eb6ee0
+	fromColumn: Backtest.Date
+	toColumn: Dates.Date
