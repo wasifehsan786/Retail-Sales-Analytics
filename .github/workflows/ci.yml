@@ -12,6 +12,7 @@ permissions:
 env:
   KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
   KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+  KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_KEY }}   # newer Kaggle tokens (KGAT_...) are read from this variable
 
 jobs:
   unit-tests:
