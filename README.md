@@ -58,7 +58,7 @@ Design: one colour per meaning on every page (navy = actual, grey = last year, o
 
 `excel/Retail_Store_Workbook.xlsx`, for store managers who live in Excel:
 
-- **Store Report**: pick a store number and every tile, chart and list follows: sales, sales per sq ft, rank, growth, weekly sales, the next 8 weeks with an 80% range, top 10 departments, comparison with its store type and the chain holiday lift. Prints on one landscape page.
+- **Store Report**: pick a store number and every tile, chart and list follows: six KPI tiles with comparisons (sales and growth, sales per sq ft against its type, rank overall and within its type, average week, next 8 weeks against the same weeks of 2011, status), the last 52 weeks against the year before joined to the 8-week forecast and its 80% range, top 10 departments, department detail, the Thanksgiving and pre-Christmas forecasts and the chain holiday lift. Same colours as the Power BI report; prints on one landscape page.
 - **Pivot**: sales by store and year with slicers for store type, holiday week and year.
 - **Data**: five Power Query connections to the CSV marts in this repository (Data → Refresh All).
 
