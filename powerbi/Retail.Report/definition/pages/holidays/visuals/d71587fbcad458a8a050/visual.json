@@ -86,7 +86,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B2430'"
+                      "Value": "'#ECE8E1'"
                     }
                   }
                 }
@@ -116,7 +116,7 @@
                           "min": {
                             "color": {
                               "Literal": {
-                                "Value": "'#E59A8E'"
+                                "Value": "'#9A3F37'"
                               }
                             },
                             "value": {
@@ -128,7 +128,7 @@
                           "max": {
                             "color": {
                               "Literal": {
-                                "Value": "'#6F93C2'"
+                                "Value": "'#D7962C'"
                               }
                             },
                             "value": {
@@ -147,7 +147,7 @@
                           "mid": {
                             "color": {
                               "Literal": {
-                                "Value": "'#FFFFFF'"
+                                "Value": "'#21252C'"
                               }
                             },
                             "value": {
@@ -191,7 +191,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5F6B7A'"
+                      "Value": "'#9BA1AB'"
                     }
                   }
                 }
@@ -202,7 +202,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#21252C'"
                     }
                   }
                 }
@@ -226,7 +226,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B2430'"
+                      "Value": "'#ECE8E1'"
                     }
                   }
                 }
@@ -237,7 +237,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#21252C'"
                     }
                   }
                 }
@@ -261,7 +261,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#21252C'"
                     }
                   }
                 }
@@ -279,7 +279,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#21252C'"
                     }
                   }
                 }
@@ -332,7 +332,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#21252C'"
                     }
                   }
                 }
@@ -363,7 +363,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E1E6EC'"
+                      "Value": "'#343A44'"
                     }
                   }
                 }
@@ -475,7 +475,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B2430'"
+                      "Value": "'#ECE8E1'"
                     }
                   }
                 }
@@ -511,7 +511,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Blue = busier, red = quieter · scale capped at ±30%'"
+                  "Value": "'Gold = busier, red = quieter · scale capped at ±30%'"
                 }
               }
             },
@@ -527,7 +527,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5F6B7A'"
+                      "Value": "'#9BA1AB'"
                     }
                   }
                 }

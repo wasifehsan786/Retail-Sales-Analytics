@@ -24,22 +24,23 @@ SCHEMA = "https://developer.microsoft.com/json-schemas/fabric"
 
 # ============================================================== design system
 # one meaning per colour, used the same way on every page
-HEADER = "#13223A"     # header band
-INK = "#1B2430"        # main text
-MUTED = "#5F6B7A"      # secondary text
-SOFT = "#AFC0D6"       # text on the header band
-GRID = "#E1E6EC"       # borders, gridlines
-BG = "#F2F4F7"         # page canvas
-CARD = "#FFFFFF"       # panels
-ACTUAL = "#1F3A5F"     # actual sales
-LY = "#AEB7C4"         # last year / comparison
-FCST = "#D9822B"       # forecast
-BAND = "#EFC79A"       # forecast range
-POS = "#2E8B57"        # better
-NEG = "#C8463D"        # worse
-NEUTRAL = "#8A96A6"    # other categories
-TYPE_A, TYPE_B, TYPE_C = "#3D5A80", "#7FA7C9", "#C2A36B"   # store types, fixed everywhere
-HEAT_LO, HEAT_HI = "#E59A8E", "#6F93C2"
+HEADER = "#0E1013"     # header band
+INK = "#ECE8E1"        # main text (warm white)
+MUTED = "#9BA1AB"      # secondary text
+SOFT = "#C9A35A"       # gold text on the header band
+GRID = "#343A44"       # borders, gridlines
+BG = "#16191E"         # page canvas (charcoal)
+CARD = "#21252C"       # panels
+CARD_ALT = "#262B33"   # alternate table rows
+ACTUAL = "#F0A132"     # actual sales (amber)
+LY = "#6E7682"         # last year / comparison
+FCST = "#3FB6C6"       # forecast (teal)
+BAND = "#2C7A85"       # forecast range
+POS = "#56C288"        # better
+NEG = "#EE6B5E"        # worse
+NEUTRAL = "#5D6470"    # other categories
+TYPE_A, TYPE_B, TYPE_C = "#F0A132", "#C0662B", "#8E9AAF"   # store types: amber, copper, slate
+HEAT_LO, HEAT_HI = "#9A3F37", "#D7962C"
 FONT, SEMI = "Segoe UI", "Segoe UI Semibold"
 
 W, H = 1280, 720
@@ -141,6 +142,8 @@ MEASURES = [  # (name, DAX, format, folder, description)
      "$#,0", "1 Sales", "Sales of the same weeks one year (52 weeks) earlier."),
     ("Sales YoY %", "DIVIDE ( [Sales] - [Sales LY], [Sales LY] )", PCT, "1 Sales", "Change against the same weeks last year."),
     ("Sales YTD", f"CALCULATE ( [Sales], {YTD} )", "$#,0", "1 Sales", "Sales from 6 Jan to 26 Oct 2012 (43 weeks)."),
+    ("KPI Sales YTD", 'FORMAT ( [Sales YTD] / 1e9, "$0.00" ) & " billion"', None, "7 KPI text", "2012 year-to-date sales in billions."),
+    ("KPI Sales 52w", 'VAR v = [Sales 52w] RETURN IF ( v >= 1e9, FORMAT ( v / 1e9, "$0.00" ) & " billion", FORMAT ( v / 1e6, "$0.0" ) & "M" )', None, "7 KPI text", "Last 52 weeks' sales, short form."),
     ("Sales YTD LY", f"CALCULATE ( [Sales LY], {YTD} )", "$#,0", "1 Sales", "The same 43 weeks of 2011."),
     ("Sales YTD YoY %", "DIVIDE ( [Sales YTD] - [Sales YTD LY], [Sales YTD LY] )", PCT, "1 Sales", "2012 year to date against the same weeks of 2011."),
     ("Weeks YTD", f"CALCULATE ( COUNTROWS ( Dates ), {YTD} )", "0", "1 Sales", "Weeks in 2012 with actual data."),
@@ -599,7 +602,8 @@ def bare():
 
 def axes(cat=True, val=True, val_units=None, cat_title=None, val_title=None, gridlines=True):
     o = {"categoryAxis": [{"properties": {"show": lit(cat), "fontSize": lit(10), "labelColor": color(MUTED),
-                                          "showAxisTitle": lit(cat_title is not None), "maxMarginFactor": lit(45)}}],
+                                          "showAxisTitle": lit(cat_title is not None), "maxMarginFactor": lit(45),
+                                          "gridlineShow": lit(False), "gridlineColor": color(GRID)}}],
          "valueAxis": [{"properties": {"show": lit(val), "fontSize": lit(10), "labelColor": color(MUTED),
                                        "showAxisTitle": lit(val_title is not None), "gridlineShow": lit(gridlines),
                                        "gridlineColor": color(GRID)}}]}
@@ -728,23 +732,23 @@ def kpi(page, i, n, label, value, detail, detail_colour=MUTED, units=None, preci
 
 def header(page, title, subtitle, back=False):
     page.box(0, 0, W, HEADER_H, fill=HEADER, line=None, radius=0)
-    page.text(M, 0, 500, 38, [[(title, 18, CARD, SEMI)]])
+    page.text(M, 0, 500, 38, [[(title, 18, INK, SEMI)]])
     page.text(M, 32, 500, 24, [[(subtitle, 9, SOFT, FONT)]])
     page.add("pageNavigator", 560, 12, 600, 32, objects={
         "pages": [{"properties": {"showHiddenPages": lit(False)}}],
         "fill": [{"properties": {"fillColor": color(HEADER)}, "selector": {"id": "default"}},
-                 {"properties": {"fillColor": color(CARD)}, "selector": {"id": "selected"}},
-                 {"properties": {"fillColor": color("#243A5C")}, "selector": {"id": "hover"}}],
+                 {"properties": {"fillColor": color(ACTUAL)}, "selector": {"id": "selected"}},
+                 {"properties": {"fillColor": color("#1D2128")}, "selector": {"id": "hover"}}],
         "text": [{"properties": {"fontColor": color(SOFT), "fontSize": lit(10), "fontFamily": lit(SEMI)}, "selector": {"id": "default"}},
                  {"properties": {"fontColor": color(HEADER)}, "selector": {"id": "selected"}},
-                 {"properties": {"fontColor": color(CARD)}, "selector": {"id": "hover"}}],
+                 {"properties": {"fontColor": color(INK)}, "selector": {"id": "hover"}}],
         "outline": [{"properties": {"show": lit(False)}, "selector": {"id": "default"}}],
         "shape": [{"properties": {"tileShape": lit("rectangleRounded"), "roundEdge": lit(6)}, "selector": {"id": "default"}}]},
         container=bare(), alt="Page navigation")
     kind, label = ("back", "Back") if back else ("reset", "Reset")
     page.add("actionButton", 1172, 12, 84, 32, objects={
-        "icon": [{"properties": {"shapeType": lit(kind), "lineColor": color(CARD)}, "selector": {"id": "default"}}],
-        "text": [{"properties": {"show": lit(True), "text": lit(label), "fontColor": color(CARD), "fontSize": lit(10)}, "selector": {"id": "default"}}],
+        "icon": [{"properties": {"show": lit(back), "shapeType": lit(kind), "lineColor": color(INK), "iconPlacement": lit("left")}, "selector": {"id": "default"}}],
+        "text": [{"properties": {"show": lit(True), "text": lit(label), "fontColor": color(INK), "fontSize": lit(10), "horizontalAlignment": lit("center")}, "selector": {"id": "default"}}],
         "fill": [{"properties": {"show": lit(False)}, "selector": {"id": "default"}}],
         "outline": [{"properties": {"show": lit(True), "lineColor": color(SOFT), "weight": lit(1)}, "selector": {"id": "default"}}],
         "shape": [{"properties": {"tileShape": lit("rectangleRounded"), "roundEdge": lit(6)}, "selector": {"id": "default"}}]},
@@ -788,7 +792,7 @@ def overview():
     slicer(p, M, 180, col("Stores", "Type"), "Store type")
     slicer(p, M + 192, 180, col("Stores", "Store Label"), "Store")
     note(p, 760, 496, "Year to date = 6 Jan – 26 Oct 2012, compared with the same weeks of 2011")
-    kpi(p, 0, 6, "Sales 2012 YTD", "Sales YTD", "KPI YTD Delta", "KPI YTD Colour", units=1000000000, precision=2)
+    kpi(p, 0, 6, "Sales 2012 YTD", "KPI Sales YTD", "KPI YTD Delta", "KPI YTD Colour")
     kpi(p, 1, 6, "Avg weekly sales", "Avg Weekly Sales YTD", "KPI YTD Delta", "KPI YTD Colour", units=1000000, precision=2)
     kpi(p, 2, 6, "Sales per sq ft", "Sales per Sq Ft", "KPI Sq Ft Delta", "KPI Sq Ft Colour")
     kpi(p, 3, 6, "Top store", "KPI Top Store", "KPI Top Store Detail")
@@ -823,7 +827,7 @@ def overview():
     p.add("pivotTable", M + 360 + G, y2, 470, h2, {"Rows": [col("Dates", "Year")], "Columns": [col("Dates", "MonthName")],
                                            "Values": [meas("Avg Weekly Sales $M")]},
           names={"_Measures.Avg Weekly Sales $M": "Avg week", "Dates.Year": "Year"},
-          objects={**heat("Avg Weekly Sales $M", "#FFFFFF", "#7396C4", mid=None, size=9),
+          objects={**heat("Avg Weekly Sales $M", CARD, "#C98A26", mid=None, size=9),
                    "subTotals": [{"properties": {"rowSubtotals": lit(False), "columnSubtotals": lit(False)}}]},
           container=panel("Seasonality: average weekly sales by month ($M)", "Nov–Dec 2012 still to come"),
           alt="Heatmap of average weekly sales by month and year", filters=[("Dates", "Period", "Actual")])
@@ -833,10 +837,10 @@ def overview():
 
 def toggle_style(group):
     return {"bookmarks": [{"properties": {"bookmarkGroup": lit(group)}}],
-            "fill": [{"properties": {"fillColor": color("#EEF1F5")}, "selector": {"id": "default"}},
+            "fill": [{"properties": {"fillColor": color(CARD_ALT)}, "selector": {"id": "default"}},
                      {"properties": {"fillColor": color(ACTUAL)}, "selector": {"id": "selected"}}],
             "text": [{"properties": {"fontColor": color(INK), "fontSize": lit(9), "fontFamily": lit(SEMI)}, "selector": {"id": "default"}},
-                     {"properties": {"fontColor": color(CARD)}, "selector": {"id": "selected"}}],
+                     {"properties": {"fontColor": color(HEADER)}, "selector": {"id": "selected"}}],
             "outline": [{"properties": {"show": lit(False)}, "selector": {"id": "default"}}],
             "shape": [{"properties": {"tileShape": lit("rectangleRounded"), "roundEdge": lit(5)}, "selector": {"id": "default"}}]}
 
@@ -846,7 +850,7 @@ def heat(m, lo, hi, mid=0, size=10, span=None):
             "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}
     kind = "linearGradient2"
     if mid is not None:
-        rule["mid"] = {"color": {"Literal": {"Value": "'#FFFFFF'"}}, "value": {"Literal": {"Value": f"{mid}D"}}}
+        rule["mid"] = {"color": {"Literal": {"Value": f"'{CARD}'"}}, "value": {"Literal": {"Value": f"{mid}D"}}}
         kind = "linearGradient3"
     if span:
         rule["min"]["value"] = {"Literal": {"Value": f"{-span}D"}}
@@ -862,7 +866,7 @@ def heat(m, lo, hi, mid=0, size=10, span=None):
 
 def table_style(size=10):
     return {"values": [{"properties": {"fontSize": lit(size), "fontColor": color(INK), "backColorPrimary": color(CARD),
-                                       "backColorSecondary": color("#F7F9FB")}}],
+                                       "backColorSecondary": color(CARD_ALT)}}],
             "columnHeaders": [{"properties": {"fontSize": lit(size), "fontColor": color(MUTED), "fontFamily": lit(SEMI),
                                               "backColor": color(CARD), "wordWrap": lit(True)}}],
             "rowHeaders": [{"properties": {"fontSize": lit(size), "fontColor": color(INK), "backColor": color(CARD)}}],
@@ -953,7 +957,7 @@ def holidays_page():
                  "_Measures.Stores Up Share": "Stores above normal"},
           sort=(meas("Holiday Lift"), "Descending"),
           objects={**axes(val=False), **labels(), "dataPoint": [by_measure_fill("Holiday Lift Colour")]},
-          container=panel("Sales lift by holiday week (hover for 95% range)"),
+          container=panel("Sales lift by holiday week"),
           alt="Average sales lift for each holiday week")
     p.add("clusteredBarChart", M + 360 + G, ROW1_Y, 380, h1, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Extra Stock Top 10")],
                                                        "Tooltips": [meas("Dept Holiday Lift")]},
@@ -970,7 +974,7 @@ def holidays_page():
           objects={**heat("Seasonal Index", HEAT_LO, HEAT_HI, mid=0, size=9, span=0.3),
                    "subTotals": [{"properties": {"rowSubtotals": lit(False), "columnSubtotals": lit(False)}}]},
           container=panel("Seasonal demand: eight biggest departments vs their normal week",
-                          "Blue = busier, red = quieter · scale capped at ±30%"),
+                          "Gold = busier, red = quieter · scale capped at ±30%"),
           alt="Heatmap of seasonal demand by department and month")
     p.add("scatterChart", M + 640 + G, y2, W - M - (M + 640 + G), h2,
           {"Category": [col("Stores", "Store Label")], "X": [meas("Markdown % of Sales")], "Y": [meas("Store YoY")],
@@ -1007,7 +1011,7 @@ def forecast_page():
     p.add("clusteredBarChart", 842, ROW1_Y, 414, ROW1_H, {"Category": [col("Backtest", "Method Name")], "Y": [meas("WAPE")]},
           names={"_Measures.WAPE": "WAPE"}, sort=(meas("WAPE"), "Ascending"),
           objects={**axes(val=False), **labels(), "dataPoint": [by_measure_fill("Method Colour")]},
-          container=panel("WAPE by method on the same test weeks", "Lower is better · orange = chosen method"),
+          container=panel("WAPE by method on the same test weeks", "Lower is better · teal = chosen method"),
           alt="Forecast error by method")
     y2, h2, w3 = ROW2_Y, BOTTOM - ROW2_Y, 397
     p.add("clusteredColumnChart", M, y2, w3, h2, {"Category": [col("Backtest", "Weeks Ahead")], "Y": [meas("Model WAPE")]},
@@ -1027,7 +1031,7 @@ def forecast_page():
           names={"Stores.Store Label": "Store", "_Measures.Model WAPE": "WAPE", "_Measures.Model Bias": "Bias", "_Measures.Model MAE": "MAE"},
           sort=(meas("Model WAPE"), "Descending"),
           objects={**table_style(10),
-                   "values": table_style(10)["values"] + heat("Model WAPE", "#FFFFFF", "#F0B7AE", mid=None)["values"][1:]},
+                   "values": table_style(10)["values"] + heat("Model WAPE", CARD, "#9A3F37", mid=None)["values"][1:]},
           container=panel("Where the forecast is weakest", "Stores ranked by WAPE", tooltip_page="storetip"),
           alt="Stores ranked by forecast error")
     return p
@@ -1039,7 +1043,7 @@ def store_report_page():
     slicer(p, M, 180, col("Stores", "Store Label"), "Store", single=True)
     note(p, 760, 496, "Opened by drill-through? The store is already set; Back returns")
     kpi(p, 0, 6, "Store", "Store Title", "Store Subtitle")
-    kpi(p, 1, 6, "Sales, last 52 weeks", "Sales 52w", "KPI Store YoY Delta", "KPI Store YoY Colour", units=0, precision=1)
+    kpi(p, 1, 6, "Sales, last 52 weeks", "KPI Sales 52w", "KPI Store YoY Delta", "KPI Store YoY Colour")
     kpi(p, 2, 6, "Sales per sq ft", "Sales per Sq Ft", "KPI Vs Median Delta", "KPI Vs Median Colour")
     kpi(p, 3, 6, "Rank (sales per sq ft)", "KPI Rank", "KPI Rank Detail")
     kpi(p, 4, 6, "Next 8 weeks forecast", "Forecast", "KPI Forecast Delta", "KPI Forecast Colour", units=0, precision=1)
@@ -1093,7 +1097,7 @@ THEME = {
     "dataColors": [TYPE_A, TYPE_B, TYPE_C, FCST, POS, NEG, NEUTRAL, LY],
     "foreground": INK, "foregroundNeutralSecondary": MUTED, "foregroundNeutralTertiary": LY, "background": CARD,
     "backgroundLight": BG, "backgroundNeutral": GRID, "tableAccent": ACTUAL, "good": POS, "neutral": FCST, "bad": NEG,
-    "maximum": ACTUAL, "center": "#FFFFFF", "minimum": NEG,
+    "maximum": ACTUAL, "center": CARD, "minimum": NEG,
     "textClasses": {
         "title": {"fontFace": SEMI, "fontSize": 12, "color": INK},
         "header": {"fontFace": SEMI, "fontSize": 12, "color": INK},
@@ -1112,6 +1116,8 @@ THEME = {
                                    "gridlineColor": {"solid": {"color": GRID}}, "gridlineStyle": "dotted"}],
                     "legend": [{"fontSize": 10, "labelColor": {"solid": {"color": MUTED}}}],
                     "labels": [{"fontSize": 10}]}},
+        "slicer": {"*": {"items": [{"background": {"solid": {"color": CARD}}, "fontColor": {"solid": {"color": INK}}}],
+                         "header": [{"fontColor": {"solid": {"color": MUTED}}}]}},
         "tooltipStyle": {"*": {"tooltip": [{"titleFontColor": {"solid": {"color": MUTED}}, "valueFontColor": {"solid": {"color": INK}},
                                             "fontSize": 10, "background": {"solid": {"color": CARD}}}]}}},
 }

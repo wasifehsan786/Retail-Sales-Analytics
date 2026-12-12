@@ -46,7 +46,7 @@ The full reasoning and actions are in the [recommendation memo](docs/recommendat
 | Forecast | How far can the forecast be trusted? | WAPE, MAE, RMSE, MAPE, bias and the benchmark from a rolling out-of-sample back-test (3 × 8 unseen weeks), actual vs tested forecast vs next 8 weeks with 80% / 95% ranges, error by method, by weeks ahead, by test period and by store |
 | Store Report | Where does one store stand? | Store picker (or drill-through), sales, productivity against its type, rank, next 8 weeks against the same weeks of 2011, history with forecast range, department mix and movers, back-test for the store |
 
-Design: one colour per meaning on every page (navy = actual, grey = last year, orange = forecast, green / red = better / worse, three fixed store-type colours), Segoe UI with a fixed type scale (18 pt page titles, 12 pt visual titles, 22 pt KPI values, 10 pt labels), a 12-column grid with 24 px margins, and the same header, filter bar and KPI strip on every page. Every headline number is recomputed independently in [docs/dashboard_numbers.md](docs/dashboard_numbers.md).
+Design: a charcoal dark theme with one colour per meaning on every page (amber = actual, grey = last year, teal = forecast, green / red = better / worse, amber / copper / slate for the three store types), Segoe UI with a fixed type scale (18 pt page titles, 12 pt visual titles, 22 pt KPI values, 10 pt labels), a 12-column grid with 24 px margins, and the same header, filter bar and KPI strip on every page. Every headline number is recomputed independently in [docs/dashboard_numbers.md](docs/dashboard_numbers.md).
 
 ![Overview](images/powerbi_overview.png)
 ![Stores](images/powerbi_stores.png)

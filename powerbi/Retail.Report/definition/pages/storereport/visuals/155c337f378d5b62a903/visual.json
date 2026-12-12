@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Sales 52w"
+                  "Property": "KPI Sales 52w"
                 }
               },
-              "queryRef": "_Measures.Sales 52w",
-              "nativeQueryRef": "Sales 52w"
+              "queryRef": "_Measures.KPI Sales 52w",
+              "nativeQueryRef": "KPI Sales 52w"
             }
           ]
         }
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B2430'"
+                      "Value": "'#ECE8E1'"
                     }
                   }
                 }
@@ -59,20 +59,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Segoe UI Semibold'"
-                }
-              }
-            },
-            "labelDisplayUnits": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
                 }
               }
             }
