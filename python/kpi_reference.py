@@ -49,7 +49,7 @@ def main() -> None:
     top_px = up[up.Holiday == "Pre-Christmas"].nlargest(1, "Up").iloc[0]
     top_tg = up[up.Holiday == "Thanksgiving"].nlargest(1, "Up").iloc[0]
     by_type = st.groupby("Type").apply(lambda g: g.SalesYTD2012.sum() - g.SalesYTD2011.sum(), include_groups=False)
-    top10 = sd.groupby("Dept").Sales52w.sum().nlargest(10).sum() / sd.Sales52w.sum()
+    top10 = sd.groupby("Dept").Sales52w.sum().nlargest(8).sum() / sd.Sales52w.sum()
     fc_ly = sw[(sw.Date >= "2011-11-04") & (sw.Date <= "2011-12-23")].Sales.sum()
 
     rows = [
@@ -63,7 +63,7 @@ def main() -> None:
         ("Overview", "Stores behind 2011", f"{(st.YoYGrowth < 0).sum()} of {len(st)}"),
         ("Overview", "Worst store", f"Store {st.loc[st.YoYGrowth.idxmin(), 'Store']} ({st.YoYGrowth.min():.1%})"),
         ("Overview", "Change vs 2011 by type", ", ".join(f"{t} ${v / 1e6:.1f}M" for t, v in by_type.items())),
-        ("Overview", "Top 10 departments' share", f"{top10:.0%}"),
+        ("Overview", "Top 8 departments' share", f"{top10:.0%}"),
         ("Stores", "Median sales per sq ft", f"${per_sqft.median():,.0f}"),
         ("Stores", "Most / least productive", f"Store {per_sqft.idxmax()} (${per_sqft.max():,.0f}) / "
                                                f"Store {per_sqft.idxmin()} (${per_sqft.min():,.0f})"),

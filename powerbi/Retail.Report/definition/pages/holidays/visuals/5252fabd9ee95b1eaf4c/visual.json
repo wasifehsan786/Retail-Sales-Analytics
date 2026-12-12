@@ -6,7 +6,7 @@
     "y": 222,
     "z": 31000,
     "width": 360,
-    "height": 196,
+    "height": 214,
     "tabOrder": 31000
   },
   "visual": {
@@ -159,6 +159,13 @@
               "expr": {
                 "Literal": {
                   "Value": "45D"
+                }
+              }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
                 }
               }
             },

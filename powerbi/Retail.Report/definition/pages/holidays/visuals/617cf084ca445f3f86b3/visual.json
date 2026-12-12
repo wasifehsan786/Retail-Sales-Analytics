@@ -6,7 +6,7 @@
     "y": 222,
     "z": 32000,
     "width": 380,
-    "height": 196,
+    "height": 214,
     "tabOrder": 32000
   },
   "visual": {
@@ -41,11 +41,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Extra Stock Top 10"
+                  "Property": "Extra Stock Top 5"
                 }
               },
-              "queryRef": "_Measures.Extra Stock Top 10",
-              "nativeQueryRef": "Extra Stock Top 10",
+              "queryRef": "_Measures.Extra Stock Top 5",
+              "nativeQueryRef": "Extra Stock Top 5",
               "displayName": "Extra sales per year"
             }
           ]
@@ -80,7 +80,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Extra Stock Top 10"
+                "Property": "Extra Stock Top 5"
               }
             },
             "direction": "Descending"
@@ -129,6 +129,13 @@
               "expr": {
                 "Literal": {
                   "Value": "45D"
+                }
+              }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
                 }
               }
             },

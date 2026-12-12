@@ -3,10 +3,10 @@
   "name": "6780ce352ace5800aaff",
   "position": {
     "x": 676,
-    "y": 430,
+    "y": 448,
     "z": 35000,
     "width": 580,
-    "height": 274,
+    "height": 256,
     "tabOrder": 35000
   },
   "visual": {
@@ -147,6 +147,13 @@
               "expr": {
                 "Literal": {
                   "Value": "45D"
+                }
+              }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
                 }
               }
             },

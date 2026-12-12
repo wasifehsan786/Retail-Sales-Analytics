@@ -3,10 +3,10 @@
   "name": "d71587fbcad458a8a050",
   "position": {
     "x": 24,
-    "y": 430,
+    "y": 448,
     "z": 34000,
     "width": 640,
-    "height": 274,
+    "height": 256,
     "tabOrder": 34000
   },
   "visual": {
@@ -288,7 +288,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "3D"
+                  "Value": "1D"
                 }
               }
             }

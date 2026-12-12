@@ -206,10 +206,10 @@ MEASURES = [  # (name, DAX, format, folder, description)
     # ---- departments
     ("Dept Sales 52w", "SUM ( StoreDept[Sales52w] )", "$#,0", "3 Departments", "Department sales, last 52 weeks."),
     ("Dept Share", "DIVIDE ( [Dept Sales 52w], CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )", "0.0%", "3 Departments", "Share of sales."),
-    ("Dept Top 10 Sales", "VAR r = RANKX ( ALLSELECTED ( Depts ), [Dept Sales 52w] ) RETURN IF ( r <= 10, [Dept Sales 52w] )", "$#,0",
-     "3 Departments", "Sales of the ten biggest departments in the selection."),
-    ("Dept Top 10 Share", "VAR t = TOPN ( 10, ALLSELECTED ( Depts ), [Dept Sales 52w], DESC ) RETURN DIVIDE ( SUMX ( t, [Dept Sales 52w] ), CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )",
-     "0%", "3 Departments", "Share of sales made by the ten biggest departments."),
+    ("Dept Top 8 Sales", "VAR r = RANKX ( ALLSELECTED ( Depts ), [Dept Sales 52w] ) RETURN IF ( r <= 8, [Dept Sales 52w] )", "$#,0",
+     "3 Departments", "Sales of the eight biggest departments in the selection."),
+    ("Dept Top 8 Share", "VAR t = TOPN ( 8, ALLSELECTED ( Depts ), [Dept Sales 52w], DESC ) RETURN DIVIDE ( SUMX ( t, [Dept Sales 52w] ), CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )",
+     "0%", "3 Departments", "Share of sales made by the eight biggest departments."),
     ("Dept Movers", "VAR ch = [Sales Change vs 2011] VAR t = FILTER ( ALLSELECTED ( Depts ), NOT ISBLANK ( [Sales Change vs 2011] ) ) "
                     "VAR up = RANKX ( t, [Sales Change vs 2011], , DESC ) VAR down = RANKX ( t, [Sales Change vs 2011], , ASC ) "
                     "RETURN IF ( NOT ISBLANK ( ch ) && ( up <= 5 || down <= 5 ), ch )", "$#,0", "3 Departments",
@@ -236,8 +236,8 @@ MEASURES = [  # (name, DAX, format, folder, description)
     ("KPI Flagged Detail", '"the week after Christmas"', None, "7 KPI text", ""),
     ("Holiday Uplift per Year", "( SUM ( HolidayDept[HolidaySales] ) - SUM ( HolidayDept[BaselineSales] ) ) / 2", "$#,0", "4 Holidays",
      "Extra chain-wide sales in the holiday week against a normal week, average of 2010 and 2011."),
-    ("Extra Stock Top 10", "VAR r = RANKX ( ALLSELECTED ( Depts ), [Holiday Uplift per Year] ) RETURN IF ( r <= 10 && [Holiday Uplift per Year] > 0, [Holiday Uplift per Year] )",
-     "$#,0", "4 Holidays", "The ten departments with the most extra holiday demand."),
+    ("Extra Stock Top 5", "VAR r = RANKX ( ALLSELECTED ( Depts ), [Holiday Uplift per Year] ) RETURN IF ( r <= 5 && [Holiday Uplift per Year] > 0, [Holiday Uplift per Year] )",
+     "$#,0", "4 Holidays", "The five departments with the most extra holiday demand."),
     ("Dept Holiday Lift", "DIVIDE ( SUM ( HolidayDept[HolidaySales] ), SUM ( HolidayDept[BaselineSales] ) ) - 1", "+0%;-0%;0%", "4 Holidays",
      "Department sales in the holiday week against a normal week."),
     ("Holiday Choice", 'IF ( HASONEVALUE ( HolidayDept[Holiday] ), SELECTEDVALUE ( HolidayDept[Holiday] ), "both peaks" )', None, "9 Labels", ""),
@@ -322,7 +322,7 @@ MEASURES = [  # (name, DAX, format, folder, description)
     ("Title Forecast", 'IF ( HASONEVALUE ( Stores[Store] ), "Store " & SELECTEDVALUE ( Stores[Store] ) & ": actual, tested forecast and next 8 weeks with 80% / 95% ranges", '
                        '"All stores: actual, tested forecast and next 8 weeks · pick one store to see its ranges" )', None, "9 Labels", ""),
     ("Title Store Trend", '[Store Title] & " · weekly sales, last year and next 8 weeks (80% range)"', None, "9 Labels", ""),
-    ("Title Top Depts", '"Top 10 = " & FORMAT ( [Dept Top 10 Share], "0%" ) & " of sales"', None, "9 Labels", ""),
+    ("Title Top Depts", '"Top 8 departments = " & FORMAT ( [Dept Top 8 Share], "0%" ) & " of sales"', None, "9 Labels", ""),
     ("Title Extra Stock", '"$M above a normal week · " & [Holiday Choice]', None, "9 Labels", ""),
     ("Title Markdown", '"Markdown share vs 2012 growth by store (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & ")"', None, "9 Labels", ""),
     # ---- insights
@@ -344,8 +344,8 @@ MEASURES = [  # (name, DAX, format, folder, description)
      'RETURN SWITCH ( k, '
      '1, "Pre-Christmas: stock up Dept " & MAXX ( px, Depts[Dept] ) & " most (+" & FORMAT ( MAXX ( px, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ) ) / 1e6, "$0.0" ) & "M vs a normal week).", '
      '2, "Thanksgiving: Dept " & MAXX ( tg, Depts[Dept] ) & " leads (+" & FORMAT ( MAXX ( tg, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ) ) / 1e6, "$0.0" ) & "M); " & FORMAT ( CALCULATE ( [Stores Up Share], HolidayLift[Holiday] = "Thanksgiving" ), "0%" ) & " of stores beat a normal week.", '
-     '3, "Doubling markdowns adds only " & FORMAT ( [Doubling Markdown Effect], "+0.0%" ) & " sales; the 95% range includes zero.", '
-     '4, "More markdown did not mean more growth (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & "): test before spending." )',
+     '3, "Doubling markdowns adds only " & FORMAT ( [Doubling Markdown Effect], "+0.0%" ) & " sales (not significant).", '
+     '4, "More markdown did not mean more growth (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & ")." )',
      None, "9 Labels", "Holiday and markdown findings, written from the numbers."),
     ("Last Week", 'FORMAT ( CALCULATE ( MAX ( StoreWeek[Date] ), ALL ( StoreWeek ) ), "d mmm yyyy" )', None, "9 Labels", "Latest week in the data."),
 ]
@@ -602,7 +602,7 @@ def bare():
 
 def axes(cat=True, val=True, val_units=None, cat_title=None, val_title=None, gridlines=True):
     o = {"categoryAxis": [{"properties": {"show": lit(cat), "fontSize": lit(10), "labelColor": color(MUTED),
-                                          "showAxisTitle": lit(cat_title is not None), "maxMarginFactor": lit(45),
+                                          "showAxisTitle": lit(cat_title is not None), "maxMarginFactor": lit(45), "innerPadding": lit(18),
                                           "gridlineShow": lit(False), "gridlineColor": color(GRID)}}],
          "valueAxis": [{"properties": {"show": lit(val), "fontSize": lit(10), "labelColor": color(MUTED),
                                        "showAxisTitle": lit(val_title is not None), "gridlineShow": lit(gridlines),
@@ -732,14 +732,14 @@ def kpi(page, i, n, label, value, detail, detail_colour=MUTED, units=None, preci
 
 def header(page, title, subtitle, back=False):
     page.box(0, 0, W, HEADER_H, fill=HEADER, line=None, radius=0)
-    page.text(M, 0, 500, 38, [[(title, 18, INK, SEMI)]])
-    page.text(M, 32, 500, 24, [[(subtitle, 9, SOFT, FONT)]])
-    page.add("pageNavigator", 560, 12, 600, 32, objects={
+    page.text(M, 0, 420, 38, [[(title, 18, INK, SEMI)]])
+    page.text(M, 32, 420, 24, [[(subtitle, 9, SOFT, FONT)]])
+    page.add("pageNavigator", 396, 12, 764, 32, objects={
         "pages": [{"properties": {"showHiddenPages": lit(False)}}],
         "fill": [{"properties": {"fillColor": color(HEADER)}, "selector": {"id": "default"}},
                  {"properties": {"fillColor": color(ACTUAL)}, "selector": {"id": "selected"}},
                  {"properties": {"fillColor": color("#1D2128")}, "selector": {"id": "hover"}}],
-        "text": [{"properties": {"fontColor": color(SOFT), "fontSize": lit(10), "fontFamily": lit(SEMI)}, "selector": {"id": "default"}},
+        "text": [{"properties": {"fontColor": color(SOFT), "fontSize": lit(9), "fontFamily": lit(SEMI)}, "selector": {"id": "default"}},
                  {"properties": {"fontColor": color(HEADER)}, "selector": {"id": "selected"}},
                  {"properties": {"fontColor": color(INK)}, "selector": {"id": "hover"}}],
         "outline": [{"properties": {"show": lit(False)}, "selector": {"id": "default"}}],
@@ -747,8 +747,8 @@ def header(page, title, subtitle, back=False):
         container=bare(), alt="Page navigation")
     kind, label = ("back", "Back") if back else ("reset", "Reset")
     page.add("actionButton", 1172, 12, 84, 32, objects={
-        "icon": [{"properties": {"show": lit(back), "shapeType": lit(kind), "lineColor": color(INK), "iconPlacement": lit("left")}, "selector": {"id": "default"}}],
-        "text": [{"properties": {"show": lit(True), "text": lit(label), "fontColor": color(INK), "fontSize": lit(10), "horizontalAlignment": lit("center")}, "selector": {"id": "default"}}],
+        "icon": [{"properties": {"show": lit(back), "shapeType": lit(kind), "lineColor": color(SOFT), "iconPlacement": lit("left")}, "selector": {"id": "default"}}],
+        "text": [{"properties": {"show": lit(True), "text": lit(label), "fontColor": color(SOFT), "fontSize": lit(10), "fontFamily": lit(SEMI), "horizontalAlignment": lit("center")}, "selector": {"id": "default"}}],
         "fill": [{"properties": {"show": lit(False)}, "selector": {"id": "default"}}],
         "outline": [{"properties": {"show": lit(True), "lineColor": color(SOFT), "weight": lit(1)}, "selector": {"id": "default"}}],
         "shape": [{"properties": {"tileShape": lit("rectangleRounded"), "roundEdge": lit(6)}, "selector": {"id": "default"}}]},
@@ -781,7 +781,9 @@ def insights(page, x, y, w, h, measure, title):
                                                         "outline": lit("None")}}],
                       "grid": [{"properties": {"gridHorizontal": lit(True), "gridHorizontalColor": color(GRID), "gridVertical": lit(False),
                                                "outlineColor": color(CARD), "rowPadding": lit(3)}}],
-                      "total": [{"properties": {"totals": lit(False)}}]},
+                      "total": [{"properties": {"totals": lit(False)}}],
+                      "columnWidth": [{"properties": {"value": lit(22)}, "selector": {"metadata": "Insights.Key"}},
+                                      {"properties": {"value": lit(w - 64)}, "selector": {"metadata": f"_Measures.{measure}"}}]},
              container=panel(title), alt=title)
 
 
@@ -812,11 +814,11 @@ def overview():
           container=panel("Where the 2012 growth came from, by store type", "Jan–Oct 2012 vs the same weeks of 2011"),
           alt="Waterfall of the change in sales against 2011 by store type")
     y2, h2 = ROW2_Y, BOTTOM - ROW2_Y
-    top = p.add("clusteredBarChart", M, y2, 360, h2, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept Top 10 Sales")]},
-                names={"_Measures.Dept Top 10 Sales": "Sales, 52 wks"}, sort=(meas("Dept Top 10 Sales"), "Descending"), name="deptTop",
+    top = p.add("clusteredBarChart", M, y2, 360, h2, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept Top 8 Sales")]},
+                names={"_Measures.Dept Top 8 Sales": "Sales, 52 wks"}, sort=(meas("Dept Top 8 Sales"), "Descending"), name="deptTop",
                 objects={**axes(val=False), **labels(units=1000000, precision=0),
                          "dataPoint": [{"properties": {"fill": color(ACTUAL)}}]},
-                container=panel(meas("Title Top Depts")), alt="Ten biggest departments by sales")
+                container=panel(meas("Title Top Depts")), alt="Eight biggest departments by sales")
     p.add("clusteredBarChart", M, y2, 360, h2, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept Movers")]},
           names={"_Measures.Dept Movers": "Change vs 2011"}, sort=(meas("Dept Movers"), "Descending"), name="deptMovers",
           hidden=True,
@@ -845,7 +847,7 @@ def toggle_style(group):
             "shape": [{"properties": {"tileShape": lit("rectangleRounded"), "roundEdge": lit(5)}, "selector": {"id": "default"}}]}
 
 
-def heat(m, lo, hi, mid=0, size=10, span=None):
+def heat(m, lo, hi, mid=0, size=10, span=None, padding=3):
     rule = {"min": {"color": {"Literal": {"Value": f"'{lo}'"}}}, "max": {"color": {"Literal": {"Value": f"'{hi}'"}}},
             "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}
     kind = "linearGradient2"
@@ -861,7 +863,7 @@ def heat(m, lo, hi, mid=0, size=10, span=None):
             "columnHeaders": [{"properties": {"fontSize": lit(size), "fontColor": color(MUTED), "backColor": color(CARD)}}],
             "rowHeaders": [{"properties": {"fontSize": lit(size), "fontColor": color(INK), "backColor": color(CARD)}}],
             "grid": [{"properties": {"gridVertical": lit(True), "gridVerticalColor": color(CARD), "gridHorizontal": lit(True),
-                                     "gridHorizontalColor": color(CARD), "rowPadding": lit(3)}}]}
+                                     "gridHorizontalColor": color(CARD), "rowPadding": lit(padding)}}]}
 
 
 def table_style(size=10):
@@ -881,7 +883,7 @@ def font_by(m_value, m_colour):
 
 def stores_page():
     p = Page("stores", "Stores")
-    header(p, "Store Performance", "Productivity and growth of all 45 stores · last 52 weeks to 26 Oct 2012")
+    header(p, "Store Performance", "45 stores · productivity and growth, last 52 weeks")
     slicer(p, M, 180, col("Stores", "Type"), "Store type")
     slicer(p, M + 192, 180, col("Stores", "Status"), "Status")
     note(p, 760, 496, "Right-click a store and choose Drill through › Store Report")
@@ -941,7 +943,7 @@ def stores_page():
 
 def holidays_page():
     p = Page("holidays", "Holidays & Markdowns")
-    header(p, "Holidays & Markdowns", "Holiday lift against nearby normal weeks · markdowns recorded from Nov 2011")
+    header(p, "Holidays & Markdowns", "Holiday lift vs normal weeks · markdowns from Nov 2011")
     slicer(p, M, 200, col("HolidayDept", "Holiday"), "Holiday (extra stock chart)")
     slicer(p, M + 212, 200, col("Markdown Change", "Markdown Change"), "What-if: markdown change", single=True)
     kpi(p, 0, 6, "Pre-Christmas lift", "Lift Pre-Christmas", "KPI Pre-Christmas Detail", value_colour=POS)
@@ -950,7 +952,7 @@ def holidays_page():
     kpi(p, 3, 6, "'Christmas' week (flagged)", "Lift Christmas Flagged", "KPI Flagged Detail", value_colour=NEG)
     kpi(p, 4, 6, "Markdown spend", "Markdown % of Sales", "KPI Markdown Detail")
     kpi(p, 5, 6, "What-if sales change", "Projected Sales Change", "KPI What-if Detail")
-    h1 = 196
+    h1 = 214
     p.add("clusteredBarChart", M, ROW1_Y, 360, h1, {"Category": [col("HolidayLift", "Holiday")], "Y": [meas("Holiday Lift")],
                                                      "Tooltips": [meas("Lift Low 95"), meas("Lift High 95"), meas("Stores Up Share")]},
           names={"_Measures.Holiday Lift": "Lift", "_Measures.Lift Low 95": "95% low", "_Measures.Lift High 95": "95% high",
@@ -959,10 +961,10 @@ def holidays_page():
           objects={**axes(val=False), **labels(), "dataPoint": [by_measure_fill("Holiday Lift Colour")]},
           container=panel("Sales lift by holiday week"),
           alt="Average sales lift for each holiday week")
-    p.add("clusteredBarChart", M + 360 + G, ROW1_Y, 380, h1, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Extra Stock Top 10")],
+    p.add("clusteredBarChart", M + 360 + G, ROW1_Y, 380, h1, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Extra Stock Top 5")],
                                                        "Tooltips": [meas("Dept Holiday Lift")]},
-          names={"_Measures.Extra Stock Top 10": "Extra sales per year", "_Measures.Dept Holiday Lift": "Lift vs normal week"},
-          sort=(meas("Extra Stock Top 10"), "Descending"),
+          names={"_Measures.Extra Stock Top 5": "Extra sales per year", "_Measures.Dept Holiday Lift": "Lift vs normal week"},
+          sort=(meas("Extra Stock Top 5"), "Descending"),
           objects={**axes(val=False), **labels(units=1000000, precision=1), "dataPoint": [{"properties": {"fill": color(ACTUAL)}}]},
           container=panel("Departments that need the most extra stock", meas("Title Extra Stock")),
           alt="Ten departments with the most extra holiday demand")
@@ -971,7 +973,7 @@ def holidays_page():
     p.add("pivotTable", M, y2, 640, h2, {"Rows": [col("Depts", "Dept Label")], "Columns": [col("Dates", "MonthName")],
                                          "Values": [meas("Seasonal Index")]},
           names={"Depts.Dept Label": "Department"},
-          objects={**heat("Seasonal Index", HEAT_LO, HEAT_HI, mid=0, size=9, span=0.3),
+          objects={**heat("Seasonal Index", HEAT_LO, HEAT_HI, mid=0, size=9, span=0.3, padding=1),
                    "subTotals": [{"properties": {"rowSubtotals": lit(False), "columnSubtotals": lit(False)}}]},
           container=panel("Seasonal demand: eight biggest departments vs their normal week",
                           "Gold = busier, red = quieter · scale capped at ±30%"),
@@ -989,7 +991,7 @@ def holidays_page():
 
 def forecast_page():
     p = Page("forecast", "Forecast")
-    header(p, "Forecast Accuracy", "STL + ETS per store · tested on 3 × 8 weeks it never saw (May – Oct 2012)")
+    header(p, "Forecast Accuracy", "STL + ETS per store · tested on 24 unseen weeks")
     slicer(p, M, 180, col("Stores", "Store Label"), "Store")
     slicer(p, M + 192, 180, col("Stores", "Type"), "Store type")
     note(p, 760, 496, "Errors are out-of-sample: each forecast was made before its test weeks")
@@ -1055,12 +1057,12 @@ def store_report_page():
                  "_Measures.Forecast High 80": "80% high", "_Measures.Forecast Low 80": "80% low"},
           objects=line_objects(series), container=panel(meas("Title Store Trend")),
           alt="Store weekly sales, last year and forecast", filters=[("Dates", "Window", ["Last 52 weeks", "Next 8 weeks"])])
-    p.add("clusteredBarChart", 842, ROW1_Y, 414, BOTTOM - ROW1_Y, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept Top 10 Sales")],
+    p.add("clusteredBarChart", 842, ROW1_Y, 414, BOTTOM - ROW1_Y, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept Top 8 Sales")],
                                                                    "Tooltips": [meas("Dept Share")]},
-          names={"_Measures.Dept Top 10 Sales": "Sales, 52 wks", "_Measures.Dept Share": "Share of store"},
-          sort=(meas("Dept Top 10 Sales"), "Descending"),
+          names={"_Measures.Dept Top 8 Sales": "Sales, 52 wks", "_Measures.Dept Share": "Share of store"},
+          sort=(meas("Dept Top 8 Sales"), "Descending"),
           objects={**axes(val=False), **labels(units=0, precision=1), "dataPoint": [{"properties": {"fill": color(ACTUAL)}}]},
-          container=panel(meas("Title Top Depts"), "Last 52 weeks"), alt="Ten biggest departments in the store")
+          container=panel(meas("Title Top Depts"), "Last 52 weeks"), alt="Eight biggest departments in the store")
     y2, h2, w3 = ROW2_Y, BOTTOM - ROW2_Y, 397
     p.add("clusteredBarChart", M, y2, w3, h2, {"Category": [col("Depts", "Dept Label")], "Y": [meas("Dept Movers")]},
           names={"_Measures.Dept Movers": "Change vs 2011"}, sort=(meas("Dept Movers"), "Descending"),
@@ -1069,7 +1071,9 @@ def store_report_page():
     bt = [("Model BT Actual", ACTUAL, 2), ("Model BT Forecast", FCST, 2, "dashed")]
     p.add("lineChart", M + w3 + G, y2, w3, h2, {"Category": [col("Dates", "Date")], "Y": [meas(s[0]) for s in bt]},
           names={"_Measures.Model BT Actual": "Actual", "_Measures.Model BT Forecast": "Forecast"},
-          objects=line_objects(bt), container=panel("Back-test: forecast vs actual, May – Oct 2012"),
+          objects={**line_objects(bt), "categoryAxis": [{"properties": {"show": lit(True), "fontSize": lit(8), "labelColor": color(MUTED),
+                                                                         "showAxisTitle": lit(False), "gridlineShow": lit(False)}}]},
+          container=panel("Back-test: forecast vs actual, May – Oct 2012"),
           alt="Back-test forecast against actual sales for the store")
     p.filters = [{"name": "Filter" + uid("dt-store"), "field": col("Stores", "Store Label"), "type": "Categorical", "howCreated": "Drillthrough"}]
     return p

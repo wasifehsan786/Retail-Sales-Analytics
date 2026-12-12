@@ -14,7 +14,7 @@ Each value matches the tile or chart on the Power BI report with no filters appl
 | Overview | Stores behind 2011 | 8 of 45 |
 | Overview | Worst store | Store 36 (-17.5%) |
 | Overview | Change vs 2011 by type | A $27.8M, B $16.3M, C $6.1M |
-| Overview | Top 10 departments' share | 46% |
+| Overview | Top 8 departments' share | 40% |
 | Stores | Median sales per sq ft | $441 |
 | Stores | Most / least productive | Store 43 ($793) / Store 9 ($238) |
 | Stores | Needs attention | 4 |

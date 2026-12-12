@@ -41,11 +41,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Dept Top 10 Sales"
+                  "Property": "Dept Top 8 Sales"
                 }
               },
-              "queryRef": "_Measures.Dept Top 10 Sales",
-              "nativeQueryRef": "Dept Top 10 Sales",
+              "queryRef": "_Measures.Dept Top 8 Sales",
+              "nativeQueryRef": "Dept Top 8 Sales",
               "displayName": "Sales, 52 wks"
             }
           ]
@@ -61,7 +61,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Dept Top 10 Sales"
+                "Property": "Dept Top 8 Sales"
               }
             },
             "direction": "Descending"
@@ -110,6 +110,13 @@
               "expr": {
                 "Literal": {
                   "Value": "45D"
+                }
+              }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
                 }
               }
             },
@@ -446,7 +453,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ten biggest departments by sales'"
+                  "Value": "'Eight biggest departments by sales'"
                 }
               }
             }

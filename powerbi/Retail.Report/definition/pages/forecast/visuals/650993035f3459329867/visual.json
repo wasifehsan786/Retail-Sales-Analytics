@@ -5,7 +5,7 @@
     "x": 24,
     "y": 32,
     "z": 2000,
-    "width": 500,
+    "width": 420,
     "height": 24,
     "tabOrder": 2000
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "STL + ETS per store · tested on 3 × 8 weeks it never saw (May – Oct 2012)",
+                    "value": "STL + ETS per store · tested on 24 unseen weeks",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
