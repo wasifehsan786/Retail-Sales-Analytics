@@ -1,53 +1,53 @@
 {
   "name": "Retail Executive",
   "dataColors": [
-    "#3D5A80",
-    "#7FA7C9",
-    "#C2A36B",
-    "#D9822B",
-    "#2E8B57",
-    "#C8463D",
-    "#8A96A6",
-    "#AEB7C4"
+    "#F0A132",
+    "#C0662B",
+    "#8E9AAF",
+    "#3FB6C6",
+    "#56C288",
+    "#EE6B5E",
+    "#5D6470",
+    "#6E7682"
   ],
-  "foreground": "#1B2430",
-  "foregroundNeutralSecondary": "#5F6B7A",
-  "foregroundNeutralTertiary": "#AEB7C4",
-  "background": "#FFFFFF",
-  "backgroundLight": "#F2F4F7",
-  "backgroundNeutral": "#E1E6EC",
-  "tableAccent": "#1F3A5F",
-  "good": "#2E8B57",
-  "neutral": "#D9822B",
-  "bad": "#C8463D",
-  "maximum": "#1F3A5F",
-  "center": "#FFFFFF",
-  "minimum": "#C8463D",
+  "foreground": "#ECE8E1",
+  "foregroundNeutralSecondary": "#9BA1AB",
+  "foregroundNeutralTertiary": "#6E7682",
+  "background": "#21252C",
+  "backgroundLight": "#16191E",
+  "backgroundNeutral": "#343A44",
+  "tableAccent": "#F0A132",
+  "good": "#56C288",
+  "neutral": "#3FB6C6",
+  "bad": "#EE6B5E",
+  "maximum": "#F0A132",
+  "center": "#21252C",
+  "minimum": "#EE6B5E",
   "textClasses": {
     "title": {
       "fontFace": "Segoe UI Semibold",
       "fontSize": 12,
-      "color": "#1B2430"
+      "color": "#ECE8E1"
     },
     "header": {
       "fontFace": "Segoe UI Semibold",
       "fontSize": 12,
-      "color": "#1B2430"
+      "color": "#ECE8E1"
     },
     "label": {
       "fontFace": "Segoe UI",
       "fontSize": 10,
-      "color": "#5F6B7A"
+      "color": "#9BA1AB"
     },
     "callout": {
       "fontFace": "Segoe UI Semibold",
       "fontSize": 24,
-      "color": "#1B2430"
+      "color": "#ECE8E1"
     },
     "largeTitle": {
       "fontFace": "Segoe UI Semibold",
       "fontSize": 18,
-      "color": "#1B2430"
+      "color": "#ECE8E1"
     }
   },
   "visualStyles": {
@@ -57,7 +57,7 @@
           {
             "color": {
               "solid": {
-                "color": "#F2F4F7"
+                "color": "#16191E"
               }
             },
             "transparency": 0
@@ -67,7 +67,7 @@
           {
             "color": {
               "solid": {
-                "color": "#F2F4F7"
+                "color": "#16191E"
               }
             },
             "transparency": 0
@@ -82,7 +82,7 @@
             "show": true,
             "color": {
               "solid": {
-                "color": "#E1E6EC"
+                "color": "#343A44"
               }
             },
             "radius": 10
@@ -93,7 +93,7 @@
             "show": true,
             "color": {
               "solid": {
-                "color": "#FFFFFF"
+                "color": "#21252C"
               }
             },
             "transparency": 0
@@ -110,7 +110,7 @@
             "fontFamily": "Segoe UI Semibold",
             "fontColor": {
               "solid": {
-                "color": "#1B2430"
+                "color": "#ECE8E1"
               }
             }
           }
@@ -120,7 +120,7 @@
             "fontSize": 10,
             "labelColor": {
               "solid": {
-                "color": "#5F6B7A"
+                "color": "#9BA1AB"
               }
             }
           }
@@ -130,12 +130,12 @@
             "fontSize": 10,
             "labelColor": {
               "solid": {
-                "color": "#5F6B7A"
+                "color": "#9BA1AB"
               }
             },
             "gridlineColor": {
               "solid": {
-                "color": "#E1E6EC"
+                "color": "#343A44"
               }
             },
             "gridlineStyle": "dotted"
@@ -146,7 +146,7 @@
             "fontSize": 10,
             "labelColor": {
               "solid": {
-                "color": "#5F6B7A"
+                "color": "#9BA1AB"
               }
             }
           }
@@ -158,24 +158,51 @@
         ]
       }
     },
+    "slicer": {
+      "*": {
+        "items": [
+          {
+            "background": {
+              "solid": {
+                "color": "#21252C"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#ECE8E1"
+              }
+            }
+          }
+        ],
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#9BA1AB"
+              }
+            }
+          }
+        ]
+      }
+    },
     "tooltipStyle": {
       "*": {
         "tooltip": [
           {
             "titleFontColor": {
               "solid": {
-                "color": "#5F6B7A"
+                "color": "#9BA1AB"
               }
             },
             "valueFontColor": {
               "solid": {
-                "color": "#1B2430"
+                "color": "#ECE8E1"
               }
             },
             "fontSize": 10,
             "background": {
               "solid": {
-                "color": "#FFFFFF"
+                "color": "#21252C"
               }
             }
           }

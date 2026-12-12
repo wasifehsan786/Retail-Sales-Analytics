@@ -25,6 +25,16 @@ table _Measures
 		displayFolder: 1 Sales
 		lineageTag: c03636e9-5547-52b5-b922-b02aaa5e1e8a
 
+	/// 2012 year-to-date sales in billions.
+	measure 'KPI Sales YTD' = FORMAT ( [Sales YTD] / 1e9, "$0.00" ) & " billion"
+		displayFolder: 7 KPI text
+		lineageTag: 6755beb2-3270-5c24-b2ae-852bccb6c069
+
+	/// Last 52 weeks' sales, short form.
+	measure 'KPI Sales 52w' = VAR v = [Sales 52w] RETURN IF ( v >= 1e9, FORMAT ( v / 1e9, "$0.00" ) & " billion", FORMAT ( v / 1e6, "$0.0" ) & "M" )
+		displayFolder: 7 KPI text
+		lineageTag: 0158cd88-b91e-585a-9dec-3f50c6d76536
+
 	/// The same 43 weeks of 2011.
 	measure 'Sales YTD LY' = CALCULATE ( [Sales LY], FILTER ( ALL ( Dates ), Dates[Year] = 2012 && Dates[Period] = "Actual" ) )
 		formatString: $#,0
@@ -173,7 +183,7 @@ table _Measures
 		lineageTag: da51cf6d-bb85-57fb-a823-2119079b7a32
 
 	/// Status colour.
-	measure 'Status Colour' = SWITCH ( SELECTEDVALUE ( Stores[Status] ), "Needs attention", "#C8463D", "Declining", "#D9822B", "#2E8B57" )
+	measure 'Status Colour' = SWITCH ( SELECTEDVALUE ( Stores[Status] ), "Needs attention", "#EE6B5E", "Declining", "#3FB6C6", "#56C288" )
 		displayFolder: 8 Colours
 		lineageTag: eac8c499-3031-5d8b-8817-15a2de4f5279
 
@@ -182,7 +192,7 @@ table _Measures
 		displayFolder: 7 KPI text
 		lineageTag: 400ca26f-c348-56f4-8423-b9b519e34696
 
-	measure 'KPI YTD Colour' = VAR d = [Sales YTD YoY %] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'KPI YTD Colour' = VAR d = [Sales YTD YoY %] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: 72f65da4-cfc9-5723-a782-874c5a537cff
 
@@ -190,7 +200,7 @@ table _Measures
 		displayFolder: 7 KPI text
 		lineageTag: 55bb5e9c-9900-51c2-a350-8cc8032c0877
 
-	measure 'KPI Sq Ft Colour' = VAR d = [Sales per Sq Ft YoY %] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'KPI Sq Ft Colour' = VAR d = [Sales per Sq Ft YoY %] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: cc7c3b5f-65fc-5f2b-9d2b-04823b8ab553
 
@@ -283,7 +293,7 @@ table _Measures
 		displayFolder: 3 Departments
 		lineageTag: e9db4c7c-fe8c-5cfc-b7e7-7be25ae55e3d
 
-	measure 'Dept Movers Colour' = VAR d = [Sales Change vs 2011] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'Dept Movers Colour' = VAR d = [Sales Change vs 2011] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: 91472393-d7ab-5171-a93f-eb543063fd30
 
@@ -323,7 +333,7 @@ table _Measures
 		displayFolder: 4 Holidays
 		lineageTag: 2db342b5-197e-581e-9093-07ca10ef6e1c
 
-	measure 'Holiday Lift Colour' = VAR d = [Holiday Lift] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'Holiday Lift Colour' = VAR d = [Holiday Lift] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: 76608c73-24ba-5d37-b86d-c01e2a457752
 
@@ -576,7 +586,7 @@ table _Measures
 		displayFolder: 6 Forecast
 		lineageTag: b9e1c56a-2141-50ff-96c1-7b58b0e5b345
 
-	measure 'Method Colour' = IF ( SELECTEDVALUE ( Backtest[Method] ) = "stl_ets", "#D9822B", "#8A96A6" )
+	measure 'Method Colour' = IF ( SELECTEDVALUE ( Backtest[Method] ) = "stl_ets", "#3FB6C6", "#5D6470" )
 		displayFolder: 8 Colours
 		lineageTag: 7e4a2f08-4025-5d1c-8c47-d021413654d8
 
@@ -584,7 +594,7 @@ table _Measures
 		displayFolder: 7 KPI text
 		lineageTag: 5fd61590-6da3-5281-bf8e-c9b9ecfcea25
 
-	measure 'KPI WAPE Colour' = VAR d = [Model vs Naive] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#C8463D", "#2E8B57" ) )
+	measure 'KPI WAPE Colour' = VAR d = [Model vs Naive] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#EE6B5E", "#56C288" ) )
 		displayFolder: 8 Colours
 		lineageTag: 03bac5d1-9a2f-561f-b6d4-8dc8c61a6c17
 
@@ -640,7 +650,7 @@ table _Measures
 		displayFolder: 7 KPI text
 		lineageTag: cf0b804e-00ec-5423-97c7-be546ffa5930
 
-	measure 'KPI Store YoY Colour' = VAR d = [Store YoY] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'KPI Store YoY Colour' = VAR d = [Store YoY] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: 455a5b0d-1d07-5128-856c-dbfc90f7b7af
 
@@ -648,7 +658,7 @@ table _Measures
 		displayFolder: 7 KPI text
 		lineageTag: 53e5d704-337b-584a-8050-4d50aae00e25
 
-	measure 'KPI Vs Median Colour' = VAR d = [Vs Type Median] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'KPI Vs Median Colour' = VAR d = [Vs Type Median] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: 35808c3d-58f9-5549-8cde-517e1f352958
 
@@ -656,7 +666,7 @@ table _Measures
 		displayFolder: 7 KPI text
 		lineageTag: d81f652f-b077-58e7-b0ce-d124f2192573
 
-	measure 'KPI Forecast Colour' = VAR d = [Forecast vs LY %] RETURN IF ( ISBLANK ( d ), "#5F6B7A", IF ( d >= 0, "#2E8B57", "#C8463D" ) )
+	measure 'KPI Forecast Colour' = VAR d = [Forecast vs LY %] RETURN IF ( ISBLANK ( d ), "#9BA1AB", IF ( d >= 0, "#56C288", "#EE6B5E" ) )
 		displayFolder: 8 Colours
 		lineageTag: e460d7e1-8470-5d94-bdde-f0df8ab169a7
 
