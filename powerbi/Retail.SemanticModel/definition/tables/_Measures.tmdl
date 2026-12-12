@@ -275,17 +275,17 @@ table _Measures
 		displayFolder: 3 Departments
 		lineageTag: b1cf13c3-327e-5bb2-b58d-9a360953bdf8
 
-	/// Sales of the ten biggest departments in the selection.
-	measure 'Dept Top 10 Sales' = VAR r = RANKX ( ALLSELECTED ( Depts ), [Dept Sales 52w] ) RETURN IF ( r <= 10, [Dept Sales 52w] )
+	/// Sales of the eight biggest departments in the selection.
+	measure 'Dept Top 8 Sales' = VAR r = RANKX ( ALLSELECTED ( Depts ), [Dept Sales 52w] ) RETURN IF ( r <= 8, [Dept Sales 52w] )
 		formatString: $#,0
 		displayFolder: 3 Departments
-		lineageTag: 81116ce7-2f6b-53c2-a17c-96e2194bf925
+		lineageTag: 3e7be75a-833f-5ba9-b3c1-d1b1f10947df
 
-	/// Share of sales made by the ten biggest departments.
-	measure 'Dept Top 10 Share' = VAR t = TOPN ( 10, ALLSELECTED ( Depts ), [Dept Sales 52w], DESC ) RETURN DIVIDE ( SUMX ( t, [Dept Sales 52w] ), CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )
+	/// Share of sales made by the eight biggest departments.
+	measure 'Dept Top 8 Share' = VAR t = TOPN ( 8, ALLSELECTED ( Depts ), [Dept Sales 52w], DESC ) RETURN DIVIDE ( SUMX ( t, [Dept Sales 52w] ), CALCULATE ( [Dept Sales 52w], ALLSELECTED ( Depts ) ) )
 		formatString: 0%
 		displayFolder: 3 Departments
-		lineageTag: d65eb3eb-9d6d-5e73-9b46-8442e308138a
+		lineageTag: d8e9a50b-e6e2-5ee7-b4f8-53d3912461ee
 
 	/// The five departments that gained most and the five that lost most against 2011 (Jan-Oct).
 	measure 'Dept Movers' = VAR ch = [Sales Change vs 2011] VAR t = FILTER ( ALLSELECTED ( Depts ), NOT ISBLANK ( [Sales Change vs 2011] ) ) VAR up = RANKX ( t, [Sales Change vs 2011], , DESC ) VAR down = RANKX ( t, [Sales Change vs 2011], , ASC ) RETURN IF ( NOT ISBLANK ( ch ) && ( up <= 5 || down <= 5 ), ch )
@@ -382,11 +382,11 @@ table _Measures
 		displayFolder: 4 Holidays
 		lineageTag: 4e723fe8-1e8f-5a90-83d9-46acbf0190d1
 
-	/// The ten departments with the most extra holiday demand.
-	measure 'Extra Stock Top 10' = VAR r = RANKX ( ALLSELECTED ( Depts ), [Holiday Uplift per Year] ) RETURN IF ( r <= 10 && [Holiday Uplift per Year] > 0, [Holiday Uplift per Year] )
+	/// The five departments with the most extra holiday demand.
+	measure 'Extra Stock Top 5' = VAR r = RANKX ( ALLSELECTED ( Depts ), [Holiday Uplift per Year] ) RETURN IF ( r <= 5 && [Holiday Uplift per Year] > 0, [Holiday Uplift per Year] )
 		formatString: $#,0
 		displayFolder: 4 Holidays
-		lineageTag: be989347-d20d-53ac-9e24-fd008cc9a570
+		lineageTag: 235121fc-6a66-5277-b559-366d3279bbaa
 
 	/// Department sales in the holiday week against a normal week.
 	measure 'Dept Holiday Lift' = DIVIDE ( SUM ( HolidayDept[HolidaySales] ), SUM ( HolidayDept[BaselineSales] ) ) - 1
@@ -682,7 +682,7 @@ table _Measures
 		displayFolder: 9 Labels
 		lineageTag: 92d8fcd8-3065-5002-8d03-559fdf55254a
 
-	measure 'Title Top Depts' = "Top 10 = " & FORMAT ( [Dept Top 10 Share], "0%" ) & " of sales"
+	measure 'Title Top Depts' = "Top 8 departments = " & FORMAT ( [Dept Top 8 Share], "0%" ) & " of sales"
 		displayFolder: 9 Labels
 		lineageTag: d5f82272-6a3a-59c0-8c9f-dae2f4afecef
 
@@ -700,7 +700,7 @@ table _Measures
 		lineageTag: 01abc3e8-64fe-5a6e-bb24-4ccda926d1ae
 
 	/// Holiday and markdown findings, written from the numbers.
-	measure 'Insight Holidays' = VAR k = SELECTEDVALUE ( Insights[Key] ) VAR px = TOPN ( 1, CALCULATETABLE ( VALUES ( Depts[Dept] ), HolidayDept[Holiday] = "Pre-Christmas" ), CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ), DESC ) VAR tg = TOPN ( 1, CALCULATETABLE ( VALUES ( Depts[Dept] ), HolidayDept[Holiday] = "Thanksgiving" ), CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ), DESC ) RETURN SWITCH ( k, 1, "Pre-Christmas: stock up Dept " & MAXX ( px, Depts[Dept] ) & " most (+" & FORMAT ( MAXX ( px, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ) ) / 1e6, "$0.0" ) & "M vs a normal week).", 2, "Thanksgiving: Dept " & MAXX ( tg, Depts[Dept] ) & " leads (+" & FORMAT ( MAXX ( tg, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ) ) / 1e6, "$0.0" ) & "M); " & FORMAT ( CALCULATE ( [Stores Up Share], HolidayLift[Holiday] = "Thanksgiving" ), "0%" ) & " of stores beat a normal week.", 3, "Doubling markdowns adds only " & FORMAT ( [Doubling Markdown Effect], "+0.0%" ) & " sales; the 95% range includes zero.", 4, "More markdown did not mean more growth (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & "): test before spending." )
+	measure 'Insight Holidays' = VAR k = SELECTEDVALUE ( Insights[Key] ) VAR px = TOPN ( 1, CALCULATETABLE ( VALUES ( Depts[Dept] ), HolidayDept[Holiday] = "Pre-Christmas" ), CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ), DESC ) VAR tg = TOPN ( 1, CALCULATETABLE ( VALUES ( Depts[Dept] ), HolidayDept[Holiday] = "Thanksgiving" ), CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ), DESC ) RETURN SWITCH ( k, 1, "Pre-Christmas: stock up Dept " & MAXX ( px, Depts[Dept] ) & " most (+" & FORMAT ( MAXX ( px, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Pre-Christmas" ) ) / 1e6, "$0.0" ) & "M vs a normal week).", 2, "Thanksgiving: Dept " & MAXX ( tg, Depts[Dept] ) & " leads (+" & FORMAT ( MAXX ( tg, CALCULATE ( [Holiday Uplift per Year], HolidayDept[Holiday] = "Thanksgiving" ) ) / 1e6, "$0.0" ) & "M); " & FORMAT ( CALCULATE ( [Stores Up Share], HolidayLift[Holiday] = "Thanksgiving" ), "0%" ) & " of stores beat a normal week.", 3, "Doubling markdowns adds only " & FORMAT ( [Doubling Markdown Effect], "+0.0%" ) & " sales (not significant).", 4, "More markdown did not mean more growth (r = " & FORMAT ( [Markdown Growth Correlation], "0.00" ) & ")." )
 		displayFolder: 9 Labels
 		lineageTag: 1f8a9f59-7455-5ccd-9322-25c7e6c36750
 

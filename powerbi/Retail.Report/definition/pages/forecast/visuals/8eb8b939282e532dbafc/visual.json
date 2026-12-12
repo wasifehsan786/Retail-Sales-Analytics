@@ -483,6 +483,13 @@
                 }
               }
             },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
+              }
+            },
             "gridlineShow": {
               "expr": {
                 "Literal": {

@@ -6,7 +6,7 @@
     "y": 222,
     "z": 33000,
     "width": 468,
-    "height": 196,
+    "height": 214,
     "tabOrder": 33000
   },
   "visual": {
@@ -247,6 +247,36 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "22D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Insights.Key"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "404D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Insight Holidays"
           }
         }
       ]
