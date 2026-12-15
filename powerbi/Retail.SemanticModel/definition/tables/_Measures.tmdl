@@ -287,8 +287,8 @@ table _Measures
 		displayFolder: 3 Departments
 		lineageTag: d8e9a50b-e6e2-5ee7-b4f8-53d3912461ee
 
-	/// The five departments that gained most and the five that lost most against 2011 (Jan-Oct).
-	measure 'Dept Movers' = VAR ch = [Sales Change vs 2011] VAR t = FILTER ( ALLSELECTED ( Depts ), NOT ISBLANK ( [Sales Change vs 2011] ) ) VAR up = RANKX ( t, [Sales Change vs 2011], , DESC ) VAR down = RANKX ( t, [Sales Change vs 2011], , ASC ) RETURN IF ( NOT ISBLANK ( ch ) && ( up <= 5 || down <= 5 ), ch )
+	/// The four departments that gained most and the four that lost most against 2011 (Jan-Oct).
+	measure 'Dept Movers' = VAR ch = [Sales Change vs 2011] VAR t = FILTER ( ALLSELECTED ( Depts ), NOT ISBLANK ( [Sales Change vs 2011] ) ) VAR up = RANKX ( t, [Sales Change vs 2011], , DESC ) VAR down = RANKX ( t, [Sales Change vs 2011], , ASC ) RETURN IF ( NOT ISBLANK ( ch ) && ( up <= 4 || down <= 4 ), ch )
 		formatString: $#,0
 		displayFolder: 3 Departments
 		lineageTag: e9db4c7c-fe8c-5cfc-b7e7-7be25ae55e3d

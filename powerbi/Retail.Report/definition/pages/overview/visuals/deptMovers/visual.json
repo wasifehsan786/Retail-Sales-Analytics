@@ -417,7 +417,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Biggest gains and losses vs 2011 (Jan–Oct)'"
+                  "Value": "'Gains and losses vs 2011'"
                 }
               }
             },
@@ -462,7 +462,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Five departments that gained and lost the most'"
+                  "Value": "'Four departments that gained and four that lost the most against 2011 (Jan–Oct)'"
                 }
               }
             }

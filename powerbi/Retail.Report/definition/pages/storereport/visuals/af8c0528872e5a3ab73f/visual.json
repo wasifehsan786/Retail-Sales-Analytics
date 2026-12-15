@@ -84,7 +84,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -116,7 +116,7 @@
             "innerPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "4D"
                 }
               }
             },
@@ -210,7 +210,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
