@@ -6,18 +6,20 @@ Attribute VB_Name = "BuildWorkbook"
 Option Explicit
 
 Const BASE As String = "https://raw.githubusercontent.com/wasifehsan786/Retail-Sales-Analytics/main/data/marts/"
-Const HEADER As Long = &H3A2213    ' #13223A header band
-Const INK As Long = &H30241B       ' #1B2430 text
-Const MUTED As Long = &H7A6B5F     ' #5F6B7A secondary text
-Const SOFT As Long = &HD6C0AF      ' #AFC0D6 text on the header band
-Const ACTUAL As Long = &H5F3A1F    ' #1F3A5F actual sales
-Const LY As Long = &HC4B7AE        ' #AEB7C4 last year
-Const FCST As Long = &H2B82D9      ' #D9822B forecast
-Const BAND As Long = &H9AC7EF      ' #EFC79A forecast range
-Const POS As Long = &H578B2E       ' #2E8B57 better
-Const NEG As Long = &H3D46C8       ' #C8463D worse
-Const GRID As Long = &HECE6E1      ' #E1E6EC borders
-Const BG As Long = &HF7F4F2        ' #F2F4F7 canvas
+Const HEADER As Long = &H13100E    ' #0E1013 header band
+Const INK As Long = &HE1E8EC       ' #ECE8E1 text
+Const MUTED As Long = &HABA19B     ' #9BA1AB secondary text
+Const SOFT As Long = &H5AA3C9      ' #C9A35A gold text on the header band
+Const ACTUAL As Long = &H32A1F0    ' #F0A132 actual sales
+Const LY As Long = &H82766E        ' #6E7682 last year
+Const FCST As Long = &HC6B63F      ' #3FB6C6 forecast
+Const BAND As Long = &H857A2C      ' #2C7A85 forecast range
+Const POS As Long = &H88C256       ' #56C288 better
+Const NEG As Long = &H5E6BEE       ' #EE6B5E worse
+Const GRID As Long = &H443A34      ' #343A44 borders
+Const BG As Long = &H1E1916        ' #16191E canvas
+Const CARD As Long = &H2C2521      ' #21252C tiles and charts
+Const PAPER_INK As Long = &H30241B ' #1B2430 text on the light Pivot sheet
 ' the same colours as the Power BI report
 
 Private Function MQuery(file As String, types As String, Optional keep As String = "") As String
@@ -70,7 +72,7 @@ Private Sub KpiTile(ws As Worksheet, col As String, caption As String, valueForm
     ' three rows: caption, big value, comparison line (green when up, red when down if signColour)
     Dim r As Range
     Set r = ws.Range(col & "6").Resize(3, 2)
-    r.Interior.Color = vbWhite
+    r.Interior.Color = CARD
     r.BorderAround LineStyle:=xlContinuous, Weight:=xlThin, Color:=GRID
     r.Rows(1).Merge: r.Rows(2).Merge: r.Rows(3).Merge
     r.HorizontalAlignment = xlCenter: r.VerticalAlignment = xlCenter
@@ -97,7 +99,8 @@ Private Sub StyleChart(c As Chart, title As String)
     c.ChartTitle.Font.Size = 12: c.ChartTitle.Font.Bold = True: c.ChartTitle.Font.Color = INK
     c.ChartTitle.Left = 8
     c.ChartArea.Format.Line.ForeColor.RGB = GRID
-    c.ChartArea.Format.Fill.ForeColor.RGB = vbWhite
+    c.ChartArea.Format.Fill.ForeColor.RGB = CARD
+    c.PlotArea.Format.Fill.Visible = msoFalse
     c.ChartArea.Font.Name = "Segoe UI": c.ChartArea.Font.Size = 9: c.ChartArea.Font.Color = MUTED
     c.PlotVisibleOnly = False   ' the chart data sits in hidden columns
 End Sub
@@ -145,6 +148,7 @@ Sub Build()
         ActiveWindow.Zoom = 90
         .Cells.Font.Name = "Segoe UI"
         .Cells.Interior.Color = BG
+        .Cells.Font.Color = INK
         .Columns("A").ColumnWidth = 2
         .Columns("B:M").ColumnWidth = 12.3
         .Columns("N").ColumnWidth = 2
@@ -162,7 +166,8 @@ Sub Build()
         .Range("K2").Value = 20
         With .Range("K2:L2")
             .Font.Size = 14: .Font.Bold = True: .Font.Color = INK
-            .Interior.Color = vbWhite: .HorizontalAlignment = xlCenter
+            .Interior.Color = CARD: .HorizontalAlignment = xlCenter
+            .BorderAround LineStyle:=xlContinuous, Weight:=xlThin, Color:=SOFT
             .Validation.Delete
             .Validation.Add Type:=xlValidateList, Formula1:="=INDIRECT(""Stores[Store]"")"
         End With
@@ -188,7 +193,7 @@ Sub Build()
             "=""Growth and productivity vs type""", "@"
         .Range("L7").Font.Size = 14
         .Range("L7").FormatConditions.Add(xlCellValue, xlEqual, "=""Growing""").Font.Color = POS
-        .Range("L7").FormatConditions.Add(xlCellValue, xlEqual, "=""Declining""").Font.Color = FCST
+        .Range("L7").FormatConditions.Add(xlCellValue, xlEqual, "=""Declining""").Font.Color = ACTUAL
         .Range("L7").FormatConditions.Add(xlCellValue, xlEqual, "=""Needs attention""").Font.Color = NEG
 
         ' chart data: last 52 weeks + next 8 (hidden columns P:U), top 10 departments (W:X)
@@ -209,18 +214,6 @@ Sub Build()
         With ch.Chart
             .ChartType = xlLine
             Do While .SeriesCollection.Count > 0: .SeriesCollection(1).Delete: Loop
-            With .SeriesCollection.NewSeries
-                .Name = "Actual": .XValues = wsR.Range("P2:P61"): .Values = wsR.Range("Q2:Q61")
-                .Format.Line.ForeColor.RGB = ACTUAL: .Format.Line.Weight = 2.25
-            End With
-            With .SeriesCollection.NewSeries
-                .Name = "Year before": .XValues = wsR.Range("P2:P61"): .Values = wsR.Range("R2:R61")
-                .Format.Line.ForeColor.RGB = LY: .Format.Line.Weight = 1.5: .Format.Line.DashStyle = msoLineDash
-            End With
-            With .SeriesCollection.NewSeries
-                .Name = "Forecast": .XValues = wsR.Range("P2:P61"): .Values = wsR.Range("S2:S61")
-                .Format.Line.ForeColor.RGB = FCST: .Format.Line.Weight = 2.25
-            End With
             For i = 1 To 2
                 With .SeriesCollection.NewSeries
                     .Name = IIf(i = 1, "80% low", "80% high"): .XValues = wsR.Range("P2:P61")
@@ -228,13 +221,30 @@ Sub Build()
                     .Format.Line.ForeColor.RGB = BAND: .Format.Line.Weight = 1.25
                 End With
             Next i
+            With .SeriesCollection.NewSeries
+                .Name = "Forecast": .XValues = wsR.Range("P2:P61"): .Values = wsR.Range("S2:S61")
+                .Format.Line.ForeColor.RGB = FCST: .Format.Line.Weight = 2.25
+            End With
+            With .SeriesCollection.NewSeries
+                .Name = "Year before": .XValues = wsR.Range("P2:P61"): .Values = wsR.Range("R2:R61")
+                .Format.Line.ForeColor.RGB = LY: .Format.Line.Weight = 1.5: .Format.Line.DashStyle = msoLineDash
+            End With
+            With .SeriesCollection.NewSeries
+                .Name = "Actual": .XValues = wsR.Range("P2:P61"): .Values = wsR.Range("Q2:Q61")
+                .Format.Line.ForeColor.RGB = ACTUAL: .Format.Line.Weight = 2.25
+            End With
             StyleChart ch.Chart, "Weekly sales: last 52 weeks, the year before and the next 8 weeks"
             .HasLegend = True: .Legend.Position = xlLegendPositionTop: .Legend.Font.Size = 9
             .Axes(xlValue).TickLabels.NumberFormat = "\$#,##0.0,,""M"""
             .Axes(xlValue).MajorGridlines.Format.Line.ForeColor.RGB = GRID
             .Axes(xlValue).Format.Line.Visible = msoFalse
-            .Axes(xlCategory).TickLabelSpacing = 8
+            .Legend.Font.Color = MUTED
+            .Axes(xlCategory).CategoryType = xlTimeScale
+            .Axes(xlCategory).BaseUnit = xlDays
+            .Axes(xlCategory).MajorUnitScale = xlMonths
+            .Axes(xlCategory).MajorUnit = 2
             .Axes(xlCategory).TickLabels.NumberFormat = "mmm yy"
+            .Axes(xlCategory).TickLabels.Orientation = xlHorizontal
             .Axes(xlCategory).Format.Line.ForeColor.RGB = GRID
         End With
 
@@ -262,11 +272,11 @@ Sub Build()
         Dim t As Long: t = 31
         Label .Range("B" & t), "Department detail", 12, INK, True
         .Range("B" & t + 1 & ":F" & t + 1).Value = Array("Department", "Sales, 52 wks", "Share", "vs 2011", "")
-        Label .Range("H" & t), "Against other stores", 12, INK, True
-        .Range("H" & t + 1 & ":J" & t + 1).Value = Array("", "This store", "Type median")
-        Label .Range("L" & t), "Chain holiday lift", 12, INK, True
-        .Range("L" & t + 1 & ":M" & t + 1).Value = Array("Holiday", "Lift")
-        For Each c In Array("B" & t + 1 & ":E" & t + 1, "H" & t + 1 & ":J" & t + 1, "L" & t + 1 & ":M" & t + 1)
+        Label .Range("G" & t), "Against other stores", 12, INK, True
+        .Range("G" & t + 1 & ":J" & t + 1).Value = Array("", "", "This store", "Type median")
+        Label .Range("K" & t), "Chain holiday lift", 12, INK, True
+        .Range("K" & t + 1 & ":M" & t + 1).Value = Array("Holiday", "", "Lift")
+        For Each c In Array("B" & t + 1 & ":E" & t + 1, "G" & t + 1 & ":J" & t + 1, "K" & t + 1 & ":M" & t + 1)
             With .Range(c)
                 .Font.Size = 9: .Font.Bold = True: .Font.Color = MUTED
                 .Borders(xlEdgeBottom).Color = GRID
@@ -288,27 +298,28 @@ Sub Build()
         .Range("B" & t + 2 & ":E" & t + 11).Font.Size = 10
         .Range("B" & t + 2 & ":E" & t + 11).Borders(xlInsideHorizontal).Color = GRID
 
-        .Range("H" & t + 2).Value = "Sales per sq ft"
+        .Range("G" & t + 2).Value = "Sales per sq ft"
         .Range("I" & t + 2).Formula2 = "=XLOOKUP(SelStore,Stores[Store],Stores[SalesPerSqFt])"
         .Range("J" & t + 2).Formula2 = "=XLOOKUP(SelStore,Stores[Store],Stores[TypeMedianPerSqFt])"
         .Range("I" & t + 2 & ":J" & t + 2).NumberFormat = "\$#,##0"
-        .Range("H" & t + 3).Value = "Thanksgiving week"
+        .Range("G" & t + 3).Value = "Thanksgiving week"
         .Range("I" & t + 3).Formula2 = "=XLOOKUP(1,(Forecast[Store]=SelStore)*(Forecast[Date]=DATE(2012,11,23)),Forecast[Forecast])"
-        .Range("H" & t + 4).Value = "Pre-Christmas week"
+        .Range("G" & t + 4).Value = "Pre-Christmas week"
         .Range("I" & t + 4).Formula2 = "=XLOOKUP(1,(Forecast[Store]=SelStore)*(Forecast[Date]=DATE(2012,12,21)),Forecast[Forecast])"
         .Range("J" & t + 3).Value = "forecast": .Range("J" & t + 4).Value = "forecast"
         .Range("J" & t + 3 & ":J" & t + 4).Font.Color = MUTED
         .Range("I" & t + 3 & ":I" & t + 4).NumberFormat = "\$#,##0"
-        .Range("H" & t + 2 & ":J" & t + 4).Font.Size = 10
+        .Range("G" & t + 2 & ":J" & t + 4).Font.Size = 10
         .Range("I" & t + 2 & ":I" & t + 4).Font.Bold = True
-        .Range("H" & t + 2 & ":J" & t + 4).Borders(xlInsideHorizontal).Color = GRID
+        .Range("G" & t + 2 & ":J" & t + 4).Borders(xlInsideHorizontal).Color = GRID
 
-        .Range("L" & t + 2).Formula2 = "=SORTBY(HolidayLift[[Holiday]:[Lift]],HolidayLift[Lift],-1)"
+        .Range("K" & t + 2).Formula2 = "=SORTBY(HolidayLift[Holiday],HolidayLift[Lift],-1)"
+        .Range("M" & t + 2).Formula2 = "=SORT(HolidayLift[Lift],,-1)"
         .Range("M" & t + 2 & ":M" & t + 7).NumberFormat = "+0%;-0%"
         .Range("M" & t + 2 & ":M" & t + 7).FormatConditions.Add(xlCellValue, xlGreaterEqual, "=0").Font.Color = POS
         .Range("M" & t + 2 & ":M" & t + 7).FormatConditions.Add(xlCellValue, xlLess, "=0").Font.Color = NEG
-        .Range("L" & t + 2 & ":M" & t + 7).Font.Size = 10
-        .Range("L" & t + 2 & ":M" & t + 7).Borders(xlInsideHorizontal).Color = GRID
+        .Range("K" & t + 2 & ":M" & t + 7).Font.Size = 10
+        .Range("K" & t + 2 & ":M" & t + 7).Borders(xlInsideHorizontal).Color = GRID
 
         .PageSetup.Orientation = xlLandscape
         .PageSetup.Zoom = False
@@ -333,7 +344,7 @@ Sub Build()
     wsP.Activate
     ActiveWindow.DisplayGridlines = False
     wsP.Cells.Font.Name = "Segoe UI"
-    Label wsP.Range("B2"), "Sales by store and year", 18, INK, True
+    Label wsP.Range("B2"), "Sales by store and year", 18, PAPER_INK, True
     Label wsP.Range("B3"), "Use the slicers to narrow by store type or holiday week", 9, MUTED
     Set sc = wb.SlicerCaches.Add2(pt, "Type")
     sc.Slicers.Add wsP, , "slType", "Store type", wsP.Range("H6").Top, wsP.Range("H6").Left, 150, 120
