@@ -45,7 +45,7 @@ are spent every week without evidence of what they return.
 ## 6. Non-functional requirements
 - Reproducible from the original Kaggle files in one command per layer (SQL, Python, R).
 - Every number on the dashboard traceable to a view or a mart file.
-- Dashboard readable on a phone; no page needs more than one click to filter.
+- No page needs more than one click to filter.
 - Free tools only: SQL Server Developer/Express, Python, R, Power BI Desktop, Excel.
 
 ## 7. Assumptions and limits
