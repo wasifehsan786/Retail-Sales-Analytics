@@ -19,6 +19,17 @@ Weekly sales for **45 Walmart stores and 81 departments**, from February 2010 to
 | Business analysis | Markdown | Requirements with user stories, KPI definitions, recommendation memo |
 | Quality | pytest, testthat, GitHub Actions | Unit tests, SQL Server build in a container, results must match the committed numbers |
 
+## What is new compared with the Kaggle notebooks
+
+Most public notebooks on this data stop at a forecast score. This project uses the same files to answer planning decisions instead:
+
+- It finds that the week Kaggle labels "Christmas" is the week *after* Christmas, and measures the real peak (the week before, +69%).
+- It tests whether markdowns pay, with fixed effects and confidence intervals, instead of assuming they do.
+- It models the data in a SQL Server warehouse with procedures and data checks, then reconciles Python and SQL results.
+- It turns the forecast into a store-level plan with a back-test, a Power BI report and an Excel workbook for store managers.
+
+Every push runs the full build in GitHub Actions, including the SQL Server warehouse (load, star schema, views, procedures, data checks) and its reconciliation with Python: see the [build runs](https://github.com/wasifehsan786/Retail-Sales-Analytics/actions/workflows/ci.yml).
+
 ## Findings
 
 | Question | Answer |
